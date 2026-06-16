@@ -1,0 +1,173 @@
+﻿# 开发与运行
+
+## 项目定位
+
+`smart-campus` 当前定位为智慧校园综合服务平台，后端 `campus` 和前端 `campus-web` 的开发、运行、测试和文档维护都以项目根目录为工作区。后续需求不再默认限定为新生迎新场景；涉及迎新能力时，应作为学生事务、宿舍生活、AI 咨询等校园服务模块的具体用例处理。
+
+## 环境依赖
+
+后端：
+
+- JDK 17
+- Maven
+- MySQL
+- Redis
+- 可选：Ollama
+- 可选：阿里云 OSS
+- 可选：OpenAI 兼容模型服务，例如通义千问兼容接口
+
+前端：
+
+- Node.js，建议 18 或更高版本
+- npm
+
+## 后端启动
+
+```bash
+cd campus
+mvn spring-boot:run
+```
+
+或者使用 IDE 运行：
+
+```text
+com.lcx.campus.CampusApplication
+```
+
+后端默认端口：
+
+```text
+8088
+```
+
+启动前需要准备：
+
+1. 启动 MySQL，并导入 `sql/v0.1.0/baseline/campus.sql`。
+2. 启动 Redis。
+3. 基于 `campus/src/main/resources/application-template.yaml` 准备本地配置。
+4. 配置数据库、Redis、AI、OSS 等必要参数。
+
+不要把真实密钥、真实密码或生产地址提交到仓库。
+
+## 数据库脚本
+
+后端数据库脚本位于根目录 `sql/`，按版本拆分为：
+
+- `sql/v0.0.0/baseline/campus.sql`：身份与宿舍重构前完整结构。
+- `sql/v0.0.0/migrations/`：从 `v0.0.0` 演进到 `v0.1.0` 的正式增量脚本。
+- `sql/v0.1.0/baseline/campus.sql`：当前最新完整数据库脚本，新环境初始化优先导入。
+
+数据库脚本维护规范见 [数据库脚本版本管理规范](./database-script-versioning.md)。每次数据库结构、字典、菜单、权限或初始化数据发生正式变更时，都需要在 `migrations/` 放入本次实际执行的增量脚本；完整基线由项目负责人手动导出更新。
+
+## 前端启动
+
+```bash
+cd campus-web
+npm install
+npm run dev
+```
+
+前端 Vite 配置默认端口为 `80`，并会尝试自动打开浏览器。如果端口被占用，可以修改 `campus-web/vite.config.js` 的 `server.port`，或临时使用其他方式启动。
+
+开发环境代理：
+
+```text
+/dev-api -> http://localhost:8088
+```
+
+## 构建
+
+后端：
+
+```bash
+cd campus
+mvn package
+```
+
+前端：
+
+```bash
+cd campus-web
+npm run build
+```
+
+前端本地预览构建产物：
+
+```bash
+cd campus-web
+npm run preview
+```
+
+## 测试
+
+后端：
+
+```bash
+cd campus
+mvn test
+```
+
+前端当前 `package.json` 未配置测试脚本。修改前端时至少应执行：
+
+```bash
+cd campus-web
+npm run build
+```
+
+## 常见问题
+
+### 前端 401 或跳回登录页
+
+检查：
+
+- Cookie 中是否有 token。
+- 请求头是否携带 `Authorization`。
+- 后端 token 是否过期。
+- 后端 Redis 是否可用。
+- 当前账号是否拥有对应菜单或按钮权限。
+
+### 前端接口访问失败
+
+检查：
+
+- 后端是否运行在 `8088`。
+- `VITE_APP_BASE_API` 是否为 `/dev-api`。
+- `vite.config.js` 代理是否指向正确后端。
+- 浏览器网络面板中请求路径是否被正确重写。
+
+### 后端启动失败
+
+检查：
+
+- JDK 是否为 17。
+- MySQL、Redis 是否可连接。
+- `application.yml` 中引用的占位配置是否已提供。
+- OSS 或 AI 配置是否为空但被启动流程实际使用。
+
+### 文档或 README 显示乱码
+
+当前仓库中部分历史文档在终端输出中出现编码异常。本次新增的 `docs/` 文档按 UTF-8 中文维护；后续如修复历史文档，需要确认编辑器编码为 UTF-8。
+
+## 2026-05-24 数据库脚本补充
+
+- 本轮新增增量脚本 `sql/v0.0.0/migrations/V20260524_001__multi_tenant_user_identity.sql`、`sql/v0.0.0/migrations/V20260524_002__dorm_resource_occupancy_assignment.sql` 和 `sql/v0.0.0/migrations/V20260524_003__dorm_rule_batch_staff_identity.sql`，用于在导入 `sql/v0.0.0/baseline/campus.sql` 后按文件名顺序执行并演进到 `v0.1.0`。
+- 执行顺序必须先用户身份重构，再宿舍入住关系重构。
+- 2026-05-29 已在 `V20260524_003__dorm_rule_batch_staff_identity.sql` 和 `sql/v0.1.0/baseline/campus.sql` 补齐公寓管理按钮权限初始化，包括楼栋、房间、床位的新增、修改、删除和查询权限。
+- 当前不由 AI 维护完整基线脚本，最新版完整数据库由开发者从服务器手动导出并放入 `sql/v0.1.0/baseline/campus.sql`。
+
+## 2026-05-30 调试与验证补充
+
+- 修改后端写接口时，需要检查成功响应是否返回业务化 `message`，并运行 `ControllerMessageContractTest` 防止新增默认成功消息。
+- 修改前端页面调用接口时，API 响应成功/失败提示应交给 `src/utils/request.js`，页面只保留本地校验、取消确认和下载导出等非统一响应场景的提示。
+- 前端没有测试脚本时，至少运行 `npm run build`；后端至少运行相关单测，跨前后端协议修改后运行 `mvn test`。
+
+## 2026-05-30 Result 调用规范补充
+
+- 后端禁止新增 `Result.success(data)` 形式，带返回值必须写成 `Result.success("查询成功", data)` 或更具体的业务消息。
+- `ControllerMessageContractTest` 会扫描 Controller，防止重新引入单参数据返回。
+- `ResultMessageTest` 会校验 `Result` 不暴露 `success(Object data)` 重载。
+
+## 2026-05-30 表单与后端校验补充
+
+- 新增或修改前端必填表单项时，应同步检查后端 DTO/PO 校验注解与 Controller `@Validated` 分组，避免只在前端拦截。
+- 新增教师场景中，`teacherId` 教师工号必须由前端提交，并由后端 `Teacher.addTeacher` 分组进行非空白校验。

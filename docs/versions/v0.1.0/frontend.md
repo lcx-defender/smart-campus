@@ -1,0 +1,144 @@
+# 前端说明：campus-web
+
+## 项目定位
+
+`campus-web` 是智慧校园综合服务平台的 Web 管理端，承载登录、工作台、系统管理、校园业务、宿舍管理、监控日志和 AI 聊天等页面。前端文案和导航应以“智慧校园”作为主定位；迎新、选宿、学生咨询等能力作为校园服务场景展示，不再把项目限定为“大学新生智慧迎新平台”。
+
+## 技术栈
+
+- Vue 3.5
+- Vite 6
+- Vue Router 4
+- Pinia 3
+- Element Plus
+- Axios
+- Sass
+- vite-plugin-svg-icons
+- marked、highlight.js、DOMPurify
+- vue-cropper、dayjs、nprogress、js-cookie
+
+## 入口与配置
+
+- 应用入口：`campus-web/src/main.js`
+- 根组件：`campus-web/src/App.vue`
+- Vite 配置：`campus-web/vite.config.js`
+- 路由：`campus-web/src/router/index.js`
+- 路由守卫：`campus-web/src/router/permission.js`
+- 请求封装：`campus-web/src/utils/request.js`
+- 状态管理：`campus-web/src/store/`
+- 环境变量：
+  - `campus-web/.env.development`
+  - `campus-web/.env.production`
+
+开发环境 `VITE_APP_BASE_API = '/dev-api'`，由 Vite 代理转发到 `http://localhost:8088`。生产环境 `VITE_APP_BASE_API = '/prod-api'`，当前代理目标为占位地址 `http://your_ip:8088`，部署时需要替换。
+
+## 主要目录职责
+
+| 路径 | 职责 |
+| --- | --- |
+| `src/api/` | 后端接口封装。 |
+| `src/assets/` | 全局样式、SVG 图标等静态资源。 |
+| `src/components/` | 通用组件和布局组件。 |
+| `src/router/` | 静态路由、动态路由挂载、路由守卫。 |
+| `src/store/` | Pinia 用户状态和权限路由状态。 |
+| `src/utils/` | 请求、token、权限、格式化、校验等工具。 |
+| `src/views/` | 页面组件。 |
+
+## 路由结构
+
+静态路由定义在 `src/router/index.js`：
+
+- `/` 重定向到 `/index`，使用 `views/home/layout.vue`。
+- `/index` 首页。
+- `/login` 登录页。
+- `/service` 登录后的服务区布局，内置个人中心和 AI 聊天。
+- `/401`、通配 404 错误页。
+
+动态业务路由由后端 `/getRouters` 返回，前端在 `src/store/permission.js` 中将后端 `component` 字符串映射到 `src/views/**/*.vue`。动态路由最终挂载到 `/service` 下，并用于侧边栏。
+
+## 认证与请求
+
+`src/utils/request.js` 创建 Axios 实例：
+
+- `baseURL` 读取 `import.meta.env.VITE_APP_BASE_API`。
+- 请求拦截器从 Cookie 中读取 token，并写入 `Authorization` 请求头。
+- 响应拦截器约定 `code === 200` 为成功。
+- `code === 401` 时提示重新登录并跳转 `/login`。
+- 文件下载或导出类请求通过 `responseType: 'blob'` 直接返回原始响应。
+
+## 状态管理
+
+- `src/store/user.js`：保存 `userInfo` 和 token。
+- `src/store/permission.js`：保存动态路由、侧边栏路由和 `hasRoutes` 状态。
+
+当前持久化配置被注释，刷新页面后依赖 token 和重新拉取用户信息/路由恢复状态。
+
+## 页面与业务模块
+
+| 页面目录 | 说明 |
+| --- | --- |
+| `views/home/` | 首页和公共首页布局。 |
+| `views/service/` | 登录后服务区布局。 |
+| `views/user/` | 个人中心、头像裁剪上传。 |
+| `views/system/user/` | 用户管理。 |
+| `views/system/role/` | 角色管理。 |
+| `views/campus/dorm/apartment/` | 宿舍公寓管理，支持楼栋列表、楼栋聚合详情，以及楼栋、房间、床位建档维护和床位锁定/解锁。 |
+| `views/campus/dorm/selfSelectRule/` | 宿舍自选规则配置。 |
+| `views/campus/dorm/assignment/` | 宿舍自动分配批次、预检、执行和导出。 |
+| `views/campus/dorm/record/` | 宿舍分配记录查询。 |
+
+## 2026-05-24 用户身份前端调整
+
+- `views/user/personalCenter.vue` 不再展示账号级 `userType`，个人中心仅展示账号基础资料。
+- `views/system/user/index.vue` 不再按用户类型筛选、展示或编辑账号；用户管理只维护登录账号基础信息、账号状态、密码和角色。
+- `views/campus/teacher/index.vue`、`views/campus/student/index.vue` 不再向后端提交固定 `userType` 字段，教师/学生身份由后端身份表维护。
+| `views/system/menu/` | 菜单管理。 |
+| `views/system/dept/` | 部门管理。 |
+| `views/system/dict/` | 字典管理。 |
+| `views/campus/student/` | 学生管理。 |
+| `views/campus/teacher/` | 教师管理。 |
+| `views/campus/leaveInfo/` | 请假管理。 |
+| `views/monitor/logininfo/` | 登录日志。 |
+| `views/monitor/operlog/` | 操作日志。 |
+| `views/monitor/online/` | 在线用户。 |
+| `views/chat/` | AI 聊天页面和消息组件。 |
+
+## 2026-05-29 宿舍公寓管理补充
+
+- `views/campus/dorm/apartment/index.vue` 已补齐从空数据开始的资源建档入口：新增/编辑/删除楼栋，新增/编辑/删除房间，新增/编辑/删除床位，按房间容量批量生成床位，以及床位锁定/解锁。
+- 公寓管理按钮按 `checkPermi` 控制，权限标识与后端一致：`dorm:building:add/edit/remove`、`dorm:room:add/edit/remove`、`dorm:bed:add/edit/remove`。
+- 床位编辑表单不提供入住学生字段；入住变化仍只能通过分配、自选、退宿、调宿流程产生。
+
+## API 封装
+
+主要 API 目录：
+
+- `api/login.js`：登录、验证码、退出。
+- `api/system/`：用户、角色、菜单、部门。
+- `api/campus/`：学生、教师、请假、宿舍。
+- `api/monitor/`：登录日志、操作日志、在线用户。
+- `api/upload.js`：图片和头像上传。
+- `api/chatAPI.js`：AI 聊天。
+
+## 构建命令
+
+```bash
+cd campus-web
+npm install
+npm run dev
+npm run build
+npm run preview
+```
+
+开发服务默认使用 Vite 配置中的 `port: 80`，如果本机端口被占用，需要临时调整端口或以管理员权限运行。
+
+## 2026-05-30 响应消息提示约定
+
+- `campus-web/src/utils/request.js` 统一处理后端 `Result.message`：写操作成功且后端返回非默认 `success` 时由响应拦截器弹出成功提示；错误提示也由响应拦截器统一处理。
+- 页面组件不再对同一个 API 成功/失败响应额外调用 `ElMessage.success` 或 `ElMessage.error`，避免一次操作出现多条提示。
+- 页面内仍可保留本地交互提示，例如表单校验、取消确认、文件类型校验、导出下载结果、非封装请求 `chatAPI.js` 的错误提示。
+- 如某个请求需要静默成功提示，可在 axios 配置中传入 `showSuccess: false` 或 `silent: true`。
+
+## 2026-05-30 教师新增表单补充
+
+- `views/campus/teacher/index.vue` 新增教师表单中 `teacherId` 教师工号为必填项，并随 `POST /teacher/addTeacher` 请求提交给后端。

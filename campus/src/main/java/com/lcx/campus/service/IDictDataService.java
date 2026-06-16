@@ -1,0 +1,35 @@
+package com.lcx.campus.service;
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.lcx.campus.domain.po.DictData;
+import com.lcx.campus.domain.query.DictDataQuery;
+import com.lcx.campus.domain.vo.PageVo;
+
+import java.util.List;
+
+/**
+ * 字典数据服务。
+ *
+ * @author 刘传星
+ * @since 2025-03-04
+ */
+public interface IDictDataService extends IService<DictData> {
+
+    PageVo<DictData> pageList(DictDataQuery query);
+
+    DictData getInfo(Long dictCode);
+
+    /**
+     * 根据字典类型查询字典数据。
+     *
+     * @param dictType 字典类型
+     * @return 字典数据列表
+     */
+    List<DictData> dictType(String dictType);
+
+    boolean add(DictData dictData);
+
+    boolean updateDict(DictData dictData);
+
+    boolean deleteDictDataByIds(Long[] dictCodes);
+}

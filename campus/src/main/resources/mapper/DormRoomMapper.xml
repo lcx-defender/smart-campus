@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lcx.campus.mapper.DormRoomMapper">
+
+    <select id="selectRoomPage" resultType="com.lcx.campus.domain.vo.DormRoomVo">
+        SELECT
+            r.room_id,
+            r.building_id,
+            b.building_name,
+            b.campus_name,
+            r.floor_num,
+            r.room_no,
+            r.room_type,
+            r.status,
+            r.remark,
+            r.create_time
+        FROM dorm_room r
+        INNER JOIN dorm_building b ON b.building_id = r.building_id
+        <where>
+            r.del_flag = '0'
+            AND b.del_flag = '0'
+            <if test="query.universityId != null and query.universityId != 0">
+                AND b.university_id = #{query.universityId}
+            </if>
+            <if test="query.buildingId != null">
+                AND r.building_id = #{query.buildingId}
+            </if>
+            <if test="query.floorNum != null">
+                AND r.floor_num = #{query.floorNum}
+            </if>
+            <if test="query.roomNo != null and query.roomNo != ''">
+                AND r.room_no LIKE CONCAT('%', #{query.roomNo}, '%')
+            </if>
+            <if test="query.roomType != null">
+                AND r.room_type = #{query.roomType}
+            </if>
+            <if test="query.status != null and query.status != ''">
+                AND r.status = #{query.status}
+            </if>
+        </where>
+        ORDER BY r.create_time DESC
+    </select>
+</mapper>

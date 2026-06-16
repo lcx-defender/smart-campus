@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lcx.campus.mapper.StaffMapper">
+
+    <select id="selectByIdentityId" resultType="com.lcx.campus.domain.po.Staff">
+        SELECT staff_id,
+               user_id,
+               identity_id,
+               tenant_id,
+               staff_no,
+               staff_name,
+               university_id,
+               dept_id,
+               staff_type,
+               position,
+               position_status,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
+        FROM staff
+        WHERE identity_id = #{identityId}
+    </select>
+</mapper>

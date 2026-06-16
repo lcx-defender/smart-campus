@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lcx.campus.mapper.DictTypeMapper">
+
+    <select id="selectByDictType" resultType="com.lcx.campus.domain.po.DictType" parameterType="java.lang.String">
+        select dict_id,
+               dict_name,
+               dict_type,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
+        from sys_dict_type
+        where dict_type = #{dictType}
+    </select>
+</mapper>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lcx.campus.mapper.DormBedMapper">
+
+    <select id="selectBedPage" resultType="com.lcx.campus.domain.vo.DormBedVo">
+        SELECT
+            bed.bed_id,
+            bed.room_id,
+            room.room_no,
+            room.building_id,
+            building.building_name,
+            building.campus_name,
+            bed.bed_no,
+            occupancy.student_user_id AS student_id,
+            student.student_id AS student_no,
+            student.student_name,
+            bed.status,
+            bed.self_select_enabled,
+            bed.remark,
+            bed.create_time
+        FROM dorm_bed bed
+        INNER JOIN dorm_room room ON room.room_id = bed.room_id
+        INNER JOIN dorm_building building ON building.building_id = room.building_id
+        LEFT JOIN dorm_bed_occupancy occupancy ON occupancy.bed_id = bed.bed_id
+        LEFT JOIN student student ON student.user_id = occupancy.student_user_id
+        <where>
+            bed.del_flag = '0'
+            AND room.del_flag = '0'
+            AND building.del_flag = '0'
+            <if test="query.universityId != null and query.universityId != 0">
+                AND building.university_id = #{query.universityId}
+            </if>
+            <if test="query.buildingId != null">
+                AND room.building_id = #{query.buildingId}
+            </if>
+            <if test="query.roomId != null">
+                AND bed.room_id = #{query.roomId}
+            </if>
+            <if test="query.bedNo != null">
+                AND bed.bed_no = #{query.bedNo}
+            </if>
+            <if test="query.studentId != null">
+                AND occupancy.student_user_id = #{query.studentId}
+            </if>
+            <if test="query.studentKeyword != null and query.studentKeyword != ''">
+                AND (student.student_name LIKE CONCAT('%', #{query.studentKeyword}, '%')
+                    OR student.student_id LIKE CONCAT('%', #{query.studentKeyword}, '%'))
+            </if>
+            <if test="query.status != null and query.status != ''">
+                AND bed.status = #{query.status}
+            </if>
+            <if test="query.selfSelectEnabled != null and query.selfSelectEnabled != ''">
+                AND bed.self_select_enabled = #{query.selfSelectEnabled}
+            </if>
+        </where>
+        ORDER BY building.building_name ASC, room.room_no ASC, bed.bed_no ASC
+    </select>
+
+    <select id="selectSelfSelectableBedPage" resultType="com.lcx.campus.domain.vo.DormBedVo">
+        SELECT
+            bed.bed_id,
+            bed.room_id,
+            room.room_no,
+            room.building_id,
+            building.building_name,
+            building.campus_name,
+            bed.bed_no,
+            occupancy.student_user_id AS student_id,
+            student.student_id AS student_no,
+            student.student_name,
+            bed.status,
+            bed.self_select_enabled,
+            bed.remark,
+            bed.create_time
+        FROM dorm_bed bed
+        INNER JOIN dorm_room room ON room.room_id = bed.room_id
+        INNER JOIN dorm_building building ON building.building_id = room.building_id
+        LEFT JOIN dorm_bed_occupancy occupancy ON occupancy.bed_id = bed.bed_id
+        LEFT JOIN student student ON student.user_id = occupancy.student_user_id
+        <where>
+            bed.del_flag = '0'
+            AND room.del_flag = '0'
+            AND building.del_flag = '0'
+            AND bed.status = '0'
+            AND bed.self_select_enabled = '1'
+            AND occupancy.occupancy_id IS NULL
+            <if test="query.universityId != null and query.universityId != 0">
+                AND building.university_id = #{query.universityId}
+            </if>
+            <choose>
+                <when test="buildingIds != null and buildingIds.size() > 0 and roomIds != null and roomIds.size() > 0">
+                    AND (
+                    room.building_id IN
+                    <foreach collection="buildingIds" item="buildingId" open="(" separator="," close=")">
+                        #{buildingId}
+                    </foreach>
+                    OR bed.room_id IN
+                    <foreach collection="roomIds" item="roomId" open="(" separator="," close=")">
+                        #{roomId}
+                    </foreach>
+                    )
+                </when>
+                <when test="buildingIds != null and buildingIds.size() > 0">
+                    AND room.building_id IN
+                    <foreach collection="buildingIds" item="buildingId" open="(" separator="," close=")">
+                        #{buildingId}
+                    </foreach>
+                </when>
+                <when test="roomIds != null and roomIds.size() > 0">
+                    AND bed.room_id IN
+                    <foreach collection="roomIds" item="roomId" open="(" separator="," close=")">
+                        #{roomId}
+                    </foreach>
+                </when>
+                <otherwise>
+                    AND 1 = 0
+                </otherwise>
+            </choose>
+        </where>
+        ORDER BY building.building_name ASC, room.floor_num ASC, room.room_no ASC, bed.bed_no ASC
+    </select>
+</mapper>

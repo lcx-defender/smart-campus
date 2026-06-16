@@ -1,0 +1,47 @@
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE and editor files
+.idea/
+.vscode/
+*.iws
+*.iml
+*.ipr
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Agent and workspace
+.codex/
+.superpowers/
+AGENTS.md
+
+# Java / Maven
+campus/**/target/
+
+# Frontend
+campus-web/node_modules/
+campus-web/dist/
+campus-web/*.local
+
+# Local and sensitive config
+campus/src/main/resources/application-dev.yml
+campus/chat-history.json
+campus/chat-memory.json
+campus/chat-pdf.json
+campus/chat-pdf.properties
+campus-web/.env.production
+
+# OpenSpec requirement and design docs (local drafts)
+openspec/

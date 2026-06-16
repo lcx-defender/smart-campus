@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lcx.campus.mapper.UserIdentityMapper">
+
+    <select id="selectAvailableByUserId" resultType="com.lcx.campus.domain.po.UserIdentity">
+        SELECT identity_id,
+               user_id,
+               tenant_id,
+               user_type,
+               profile_id,
+               display_name,
+               identity_status,
+               start_time,
+               end_time,
+               is_default,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark
+        FROM user_identity
+        WHERE user_id = #{userId}
+          AND identity_status = '0'
+        ORDER BY is_default DESC, create_time ASC
+    </select>
+</mapper>

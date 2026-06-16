@@ -1,0 +1,14 @@
+target/
+
+### IntelliJ IDEA
+.idea
+*.iws
+*.iml
+*.ipr
+
+### Private config
+application-dev.yml
+chat-history.json
+chat-memory.json
+chat-pdf.json
+chat-pdf.properties

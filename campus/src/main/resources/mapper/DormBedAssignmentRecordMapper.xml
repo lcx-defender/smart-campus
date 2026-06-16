@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lcx.campus.mapper.DormBedAssignmentRecordMapper">
+
+    <sql id="recordSelect">
+        SELECT
+            r.record_id,
+            r.student_id,
+            r.student_identity_id,
+            s.student_id AS student_no,
+            s.student_name,
+            s.current_grade AS grade,
+            s.institute_id,
+            s.major_id,
+            r.operate_type,
+            r.batch_no,
+            r.from_bed_id,
+            frb.building_id AS from_building_id,
+            frb.building_name AS from_building_name,
+            fr.floor_num AS from_floor_num,
+            fr.room_no AS from_room_no,
+            fb.bed_no AS from_bed_no,
+            r.to_bed_id,
+            trb.building_id AS to_building_id,
+            trb.building_name AS to_building_name,
+            tr.floor_num AS to_floor_num,
+            tr.room_no AS to_room_no,
+            tb.bed_no AS to_bed_no,
+            r.reason,
+            r.operate_by,
+            r.operate_time,
+            r.remark
+        FROM dorm_bed_assignment_record r
+        LEFT JOIN student s ON s.user_id = r.student_id
+        LEFT JOIN dorm_bed fb ON fb.bed_id = r.from_bed_id
+        LEFT JOIN dorm_room fr ON fr.room_id = fb.room_id
+        LEFT JOIN dorm_building frb ON frb.building_id = fr.building_id
+        LEFT JOIN dorm_bed tb ON tb.bed_id = r.to_bed_id
+        LEFT JOIN dorm_room tr ON tr.room_id = tb.room_id
+        LEFT JOIN dorm_building trb ON trb.building_id = tr.building_id
+    </sql>
+
+    <sql id="recordWhere">
+        <where>
+            <if test="query.tenantId != null">
+                AND r.tenant_id = #{query.tenantId}
+            </if>
+            <if test="query.studentId != null">
+                AND r.student_id = #{query.studentId}
+            </if>
+            <if test="query.studentKeyword != null and query.studentKeyword != ''">
+                AND (s.student_name LIKE CONCAT('%', #{query.studentKeyword}, '%')
+                    OR s.student_id LIKE CONCAT('%', #{query.studentKeyword}, '%'))
+            </if>
+            <if test="query.operateType != null">
+                AND r.operate_type = #{query.operateType}
+            </if>
+            <if test="query.batchNo != null and query.batchNo != ''">
+                AND r.batch_no = #{query.batchNo}
+            </if>
+            <if test="query.buildingId != null">
+                AND (frb.building_id = #{query.buildingId} OR trb.building_id = #{query.buildingId})
+            </if>
+            <if test="query.floorNum != null">
+                AND (fr.floor_num = #{query.floorNum} OR tr.floor_num = #{query.floorNum})
+            </if>
+            <if test="query.roomId != null">
+                AND (fr.room_id = #{query.roomId} OR tr.room_id = #{query.roomId})
+            </if>
+            <if test="query.grade != null and query.grade != ''">
+                AND s.current_grade = #{query.grade}
+            </if>
+            <if test="query.instituteId != null">
+                AND s.institute_id = #{query.instituteId}
+            </if>
+            <if test="query.majorId != null">
+                AND s.major_id = #{query.majorId}
+            </if>
+            <if test="query.operateBy != null and query.operateBy != ''">
+                AND r.operate_by LIKE CONCAT('%', #{query.operateBy}, '%')
+            </if>
+            <if test="query.startTime != null">
+                AND r.operate_time &gt;= #{query.startTime}
+            </if>
+            <if test="query.endTime != null">
+                AND r.operate_time &lt;= #{query.endTime}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectRecordPage" resultType="com.lcx.campus.domain.vo.DormBedAssignmentRecordVo">
+        <include refid="recordSelect"/>
+        <include refid="recordWhere"/>
+        ORDER BY r.operate_time DESC
+    </select>
+
+    <select id="selectRecordList" resultType="com.lcx.campus.domain.vo.DormBedAssignmentRecordVo">
+        <include refid="recordSelect"/>
+        <include refid="recordWhere"/>
+        ORDER BY r.operate_time DESC
+    </select>
+</mapper>

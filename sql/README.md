@@ -1,0 +1,50 @@
+# 数据库脚本目录规范
+
+本目录用于在根仓库统一维护 `smart-campus` 的数据库完整基线和增量迁移脚本。脚本按版本号归档，方便从任一版本基线按顺序演进到下一版本结构。
+
+## 目录结构
+
+```text
+sql/
+  README.md
+  v0.0.0/
+    baseline/
+      campus.sql
+    migrations/
+      V20260524_001__multi_tenant_user_identity.sql
+      V20260524_002__dorm_resource_occupancy_assignment.sql
+      V20260524_003__dorm_rule_batch_staff_identity.sql
+  v0.1.0/
+    baseline/
+      campus.sql
+```
+
+## 版本含义
+
+- `v0.0.0/baseline/campus.sql`：由 `20260524_before_identity_and_dorm_refactor.sql` 快照迁移而来，表示身份与宿舍重构前的完整结构。
+- `v0.0.0/migrations/`：从 `v0.0.0` 演进到 `v0.1.0` 的正式增量脚本。
+- `v0.1.0/baseline/campus.sql`：由原后端最新完整基线迁移而来，表示当前最新完整基线。
+
+## 初始化方式
+
+新建当前版本开发库时，直接导入最新完整基线：
+
+```bash
+mysql -u <user> -p <database> < sql/v0.1.0/baseline/campus.sql
+```
+
+需要验证版本演进时，按以下顺序执行：
+
+1. 导入 `sql/v0.0.0/baseline/campus.sql`。
+2. 按文件名顺序执行 `sql/v0.0.0/migrations/` 下所有脚本。
+3. 对比执行后的结构与 `sql/v0.1.0/baseline/campus.sql`。
+
+## 后续维护规则
+
+- 每个版本目录保存该版本完整基线和用于演进到下一版本的迁移脚本。
+- 新增正式数据库结构、索引、字典、菜单、权限、初始化数据变更时，在当前版本目录的 `migrations/` 下新增增量脚本。
+- 下一版本发布时，由项目负责人导出完整基线并放入 `sql/vX.Y.Z/baseline/campus.sql`。
+- 已合入的迁移脚本不允许修改；发现问题时新增下一条迁移脚本修正。
+- 不得在 SQL、脚本注释或测试数据中写入真实生产数据、真实密码、Token、AccessKey 或生产地址。
+
+详细规则见 [数据库脚本版本管理规范](../docs/database-script-versioning.md) 和 [SQL 规范](../docs/sql-standards.md)。
