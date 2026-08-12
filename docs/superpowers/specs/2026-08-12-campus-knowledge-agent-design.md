@@ -174,7 +174,7 @@ Embedding 模型、摘要指纹、维度、距离算法或分块策略变化时�
 
 ### 7.2 状态机
 
-所有持久化或通过接口传输的业务状态必须使用 Java 枚举类定义。枚举类必须显式声明 `private final Integer code`，通过构造方法赋值并提供 `getCode()`；禁止使用 `String` code、基本类型 `int` code、`ordinal()`、枚举声明顺序或名称推导数据库值。MySQL、JSON、Redis 元数据和前端请求/响应统一保存或传输枚举的 `Integer code`，枚举名称只用于代码可读性、日志和中文文档说明。
+所有持久化或通过接口传输的业务状态必须使用 Java 枚举类定义。枚举类必须显式声明 `private final Integer code`，通过构造方法赋值并提供 `getCode()`；禁止使用 `String` code、基本类型 `int` code、`ordinal()`、枚举声明顺序或名称推导数据库值。凡与枚举类对接的后端 Controller 入参、Command、Query、DTO、VO、PO 和事件载荷字段，类型必须统一为 `Integer`，不得直接使用枚举类型、`String` 或基本类型 `int` 作为跨层/接口字段。MySQL、JSON、Redis 元数据和前端请求/响应统一保存或传输枚举的 `Integer code`，枚举名称只用于代码可读性、日志和中文文档说明。
 
 第一期至少定义以下状态枚举，code 在实现中不得变更含义：
 
@@ -187,7 +187,9 @@ Embedding 模型、摘要指纹、维度、距离算法或分块策略变化时�
 | `AiConversationStatus` | `ACTIVE(0)`、`INTERRUPTED(1)`、`FAILED(2)` | 会话运行状态；删除会话采用物理删除，不增加软删除状态 |
 | `AiMessageStatus` | `PENDING(0)`、`STREAMING(1)`、`COMPLETED(2)`、`FAILED(3)`、`CANCELLED(4)` | 单条消息及流式生成状态 |
 
-其他新增业务状态也必须采用同一模式；同一语义禁止同时存在字符串状态和数值状态。Mapper 写入前、Service 接收入参后都必须通过枚举的 `fromCode(Integer code)` 或等价集中方法校验非法 code，不能依赖 MySQL 隐式转换。
+其他新增业务状态也必须采用同一模式；同一语义禁止同时存在字符串状态和数值状态。Mapper 写入前、Service 接收入参后都必须通过枚举的 `fromCode(Integer code)` 或等价集中方法校验非法 code，不能依赖 MySQL 隐式转换。领域模型内部可以使用枚举表达业务语义，但进入或离开领域边界时必须显式完成 `Integer ↔ enum` 转换。
+
+`campus-web` 当前使用 JavaScript，语言本身没有独立的 `Integer` 类型。因此前端所谓统一使用 `Integer`，其可执行契约是：相关字段必须是 JSON number，并且通过 `Number.isInteger(value)` 校验为整数；禁止数字字符串（如 `"4"`）、枚举名称（如 `"ACTIVE"`）和隐式 `Number(...)` 容错转换。API 封装、表单模型、状态映射、SSE 事件和本地页面状态均保持该整数 number，不在前端重新定义字符串枚举值。
 
 文档版本主状态与处理阶段的关系如下：
 
@@ -461,7 +463,8 @@ ai:rate-limit:{tenantId}:{userId}:{bucket}
 后端测试覆盖：
 
 - 所有状态枚举的 `code` 字段类型为 `Integer`、code 唯一、`fromCode` 正反向转换和非法 code 拒绝；
-- 状态字段在 MySQL、Java、JSON、Redis 元数据和前端之间保持 number 契约，不出现字符串状态或 `ordinal()` 持久化；
+- 所有与枚举对接的后端 Command、Query、DTO、VO、PO 和事件字段均为 `Integer`，领域边界显式转换，不直接暴露枚举类型；
+- 状态字段在 MySQL、Java、JSON、Redis 元数据和前端之间保持整数 number 契约，前端通过 `Number.isInteger` 拒绝数字字符串、枚举名称和小数，不出现字符串状态或 `ordinal()` 持久化；
 - 知识库与文档三级可见范围；
 - 跨租户、跨角色、跨部门和水平越权；
 - 文档状态机、蓝绿切换、失败不影响旧版本；
@@ -559,7 +562,7 @@ Embedding 模型、模型摘要、分块策略、Prompt、重排策略或语言�
 10. 固定评测集、自动化测试、前端构建、100 万切片容量验证和故障演练全部达到本设计门槛。
 11. 检索 P95 小于 1 秒，正常模型服务条件下流式首字 P95 小于 3 秒。
 12. 相关版本文档、接口协作文档、开发说明、SQL 迁移和 README 已同步更新。
-13. 所有新增业务状态均由 Java 枚举类定义，枚举 `code` 字段统一为 `Integer`；数据库、接口、Redis 元数据与前端统一使用对应数值 code，测试能阻止字符串状态和 `ordinal()` 持久化。
+13. 所有新增业务状态均由 Java 枚举类定义，枚举 `code` 字段统一为 `Integer`；所有后端接口及跨层字段统一使用 `Integer`，前端统一使用经 `Number.isInteger` 校验的整数 number；数据库、接口、Redis 元数据与前端统一使用对应数值 code，测试能阻止字符串状态、小数状态和 `ordinal()` 持久化。
 
 ## 20. 后续演进
 

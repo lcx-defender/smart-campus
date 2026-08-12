@@ -13,7 +13,8 @@
 - 设计依据：`docs/superpowers/specs/2026-08-12-campus-knowledge-agent-design.md`。
 - 遵守 `docs/development-standards.md`、`docs/java-coding-standards.md`、`docs/sql-standards.md`、`docs/database-script-versioning.md`。
 - 所有业务状态使用 Java 枚举；枚举必须声明 `private final Integer code`，提供 `Integer getCode()` 和 `fromCode(Integer code)`。
-- MySQL、JSON、Redis 元数据和前端统一使用数值状态码；禁止 `ordinal()`、字符串状态和 `int code`。
+- 凡与枚举对接的后端 Controller 入参、Command、Query、DTO、VO、PO 和事件字段必须使用 `Integer`，不得使用枚举、`String` 或基本类型 `int` 作为接口/跨层字段；领域边界显式执行 `Integer ↔ enum` 转换。
+- MySQL、JSON、Redis 元数据和前端统一使用整数状态码；禁止 `ordinal()` 和字符串状态。前端 JavaScript 字段必须是通过 `Number.isInteger` 校验的 number，禁止数字字符串、枚举名称、小数和隐式转换。
 - 所有查询包含 `tenant_id`；检索前由后端计算校级、角色、部门过滤条件，模型和客户端不能扩大权限。
 - 删除会话时物理删除会话、消息、引用和 Redis 工作记忆；独立 `sys_operate_log` 不删除。
 - 首期不开放业务工具；仅预留写操作一次性确认协议。
@@ -48,9 +49,10 @@ docs/versions/v0.1.0/
 - Create: `campus/src/main/java/com/lcx/campus/enums/IntegerCodeEnum.java`
 - Create: `campus/src/main/java/com/lcx/campus/ai/domain/enums/*.java`
 - Test: `campus/src/test/java/com/lcx/campus/ai/domain/enums/AiStatusEnumContractTest.java`
+- Test: `campus/src/test/java/com/lcx/campus/ai/api/AiEnumFieldContractTest.java`
 - Test: `campus/src/test/java/com/lcx/campus/config/AiPropertiesTest.java`
 
-- [ ] **Step 1: 编写失败测试**：反射断言每个状态枚举的 `code`、Getter、`fromCode` 均为 `Integer`，状态码唯一；配置缺少 DeepSeek/Ollama 必填项时启动失败。
+- [ ] **Step 1: 编写失败测试**：反射断言每个状态枚举的 `code`、Getter、`fromCode` 均为 `Integer`，状态码唯一；扫描 AI 模块所有与枚举对接的 Controller 入参、Command、Query、DTO、VO、PO 和事件字段，断言字段类型严格为 `Integer`；配置缺少 DeepSeek/Ollama 必填项时启动失败。
 
 ```java
 Field code = type.getDeclaredField("code");
@@ -59,7 +61,7 @@ assertThat(type.getMethod("getCode").getReturnType()).isEqualTo(Integer.class);
 assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(type);
 ```
 
-- [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=AiStatusEnumContractTest,AiPropertiesTest" test`，预期因类型不存在失败。
+- [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=AiStatusEnumContractTest,AiEnumFieldContractTest,AiPropertiesTest" test`，预期因类型不存在失败。
 - [ ] **Step 3: 固定 LangChain4j 1.18.0**：添加 `langchain4j`、`langchain4j-open-ai`、`langchain4j-ollama`，不引入实验性 agentic 模块。
 - [ ] **Step 4: 实现 `AiProperties`**：包含 DeepSeek baseUrl/apiKey/model/timeout、Ollama baseUrl/embeddingModel、检索 TopK/阈值、摄取上限/租约/重试、记忆条数/TTL；配置仅使用环境变量占位符。
 - [ ] **Step 5: 实现六个状态枚举**：严格采用设计文档的 `KnowledgeBaseStatus`、`KnowledgeDocumentStatus`、`KnowledgeIngestionStage`、`KnowledgeJobStatus`、`AiConversationStatus`、`AiMessageStatus` 数值。
@@ -98,7 +100,7 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - [ ] **Step 1: 编写失败测试**：ArchUnit 禁止 domain/application/port 依赖 LangChain4j、Spring AI、MyBatis、Redis；两个租户同名数据不能互见。
 - [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=AiArchitectureTest,AiRepositoryTenantIsolationTest" test`。
 - [ ] **Step 3: 定义 Port**：`KnowledgeIndexPort.search` 只接受包含租户、允许角色/部门和授权知识库的 `AuthorizedSearchRequest`，不提供无过滤重载。
-- [ ] **Step 4: 实现 PO/Mapper/Repository**：PO 状态字段为 `Integer`，Repository 边界调用 `fromCode(Integer)`；所有 ID 查询显式附带租户条件。
+- [ ] **Step 4: 实现 PO/Mapper/Repository**：所有与枚举对接的 PO 字段严格为 `Integer`，Repository 边界调用 `fromCode(Integer)`；所有 ID 查询显式附带租户条件。
 - [ ] **Step 5: 运行绿灯**：运行 Step 2；扫描 `rg -n "dev\.langchain4j|org\.springframework\.ai" campus/src/main/java/com/lcx/campus/ai/{domain,application,port}` 应无匹配；提交 `feat: 建立 Agent 领域端口与租户持久化`。
 
 ---
@@ -113,7 +115,7 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - Create: `campus/src/main/java/com/lcx/campus/ai/domain/service/KnowledgeAccessPolicy.java`
 - Test: `campus/src/test/java/com/lcx/campus/ai/{api,application}/KnowledgeBase*Test.java`
 
-- [ ] **Step 1: 编写失败测试**：管理员 CRUD；普通用户 403；跨租户 ID 不存在；字符串状态返回 400、数值状态正常；角色/部门必须属于当前租户。
+- [ ] **Step 1: 编写失败测试**：管理员 CRUD；普通用户 403；跨租户 ID 不存在；DTO/VO 状态字段反射类型为 `Integer`；字符串、小数状态返回 400，整数状态正常；角色/部门必须属于当前租户。
 - [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=KnowledgeBaseControllerTest,KnowledgeBaseApplicationServiceTest" test`。
 - [ ] **Step 3: 实现 API**：`/ai/knowledge-base` 下分页、详情、新增、修改、状态修改、删除；权限为 `ai:knowledge:list/query/add/edit/remove`。
 - [ ] **Step 4: 实现范围策略**：仅从 `SecurityUtils` 和后端角色/部门服务构造不可变授权范围，接口不接受“当前用户角色/部门”。
@@ -133,7 +135,7 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 
 - [ ] **Step 1: 编写失败测试**：仅接受 PDF/DOCX/TXT/MD；扩展名与 MIME 双检；50MB 上限；上传产生 `UPLOADED(0)` 和 `PENDING(0)`；更新生成新版本且旧版本在新版本发布前保持 ACTIVE。
 - [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=KnowledgeDocumentControllerTest,KnowledgeDocumentApplicationServiceTest" test`。
-- [ ] **Step 3: 实现管理接口**：分页、上传、更新内容、启停、删除、重试、解析/索引状态；上传立即返回文档、版本和数值状态。
+- [ ] **Step 3: 实现管理接口**：分页、上传、更新内容、启停、删除、重试、解析/索引状态；所有枚举对接字段在请求 DTO 和响应 VO 中均声明为 `Integer`，上传立即返回文档、版本和整数状态。
 - [ ] **Step 4: 接入对象存储**：Key 包含 tenant/kb/document/version；数据库只存 Key、哈希、大小、MIME、原名；数据库失败补偿删除对象。
 - [ ] **Step 5: 实现状态机**：禁用立即从检索排除；删除先置 `DELETING(8)`，清理对象和索引后物理删除。
 - [ ] **Step 6: 运行绿灯并提交**：运行 Step 2，提交 `feat: 实现知识文档上传与版本状态机`。
@@ -246,7 +248,7 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=DeepSeekChatModelAdapterTest,KnowledgeAnswerApplicationServiceTest,KnowledgeAnswerControllerTest" test`。
 - [ ] **Step 3: LangChain4j 接入 DeepSeek**：用 `OpenAiStreamingChatModel` 配置 baseUrl/key/model/timeout，Adapter 只暴露自有 Port，日志脱敏。
 - [ ] **Step 4: 固定编排**：鉴权 → PENDING 消息 → 上下文 → 授权检索 → 证据门槛 → Prompt → 流式生成 → 保存答案/引用 → 工作记忆；低证据不调用模型。
-- [ ] **Step 5: SSE 合约**：`POST /ai/conversation/{id}/answer` 返回 `text/event-stream`；事件状态为 Integer；引用不泄漏未授权元数据。
+- [ ] **Step 5: SSE 合约**：`POST /ai/conversation/{id}/answer` 返回 `text/event-stream`；所有枚举对接的事件载荷字段在后端声明为 `Integer`，JSON 输出整数；引用不泄漏未授权元数据。
 - [ ] **Step 6: 预留写确认**：确认记录含用户、租户、工具、参数哈希、影响、过期时间且一次性消费；首期工具注册表为空，模型输出无法触发写操作。
 - [ ] **Step 7: 运行绿灯并提交**：运行 Step 2，提交 `feat: 实现 DeepSeek 流式知识问答`。
 
@@ -264,9 +266,9 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - Test: `campus-web/src/utils/ai/status.spec.js`
 - Create: `sql/v0.1.0/migrations/V20260812_004__add_ai_menu_permissions.sql`
 
-- [ ] **Step 1: 编写失败测试**：数值 `status:4` 正确显示，字符串状态报协议错误；管理员可管理 KB、范围和文档并看阶段/错误；无权限按钮隐藏。
+- [ ] **Step 1: 编写失败测试**：整数 `status: 4` 正确显示；`"4"`、`"ACTIVE"`、`4.5`、`null` 均报协议错误；API 请求参数、表单模型和 SSE 状态均保持整数 number；管理员可管理 KB、范围和文档并看阶段/错误；无权限按钮隐藏。
 - [ ] **Step 2: 运行红灯**：在 `campus-web` 运行 `npm.cmd test -- --run src/views/ai/knowledge/index.spec.js src/utils/ai/status.spec.js`。
-- [ ] **Step 3: 状态映射**：前端以冻结数值 Map 映射设计文档全部状态，提交仍是数值码。
+- [ ] **Step 3: 状态映射**：前端以冻结数值 Map 映射设计文档全部状态，统一通过 `assertIntegerEnumCode(value, fieldName)` 使用 `Number.isInteger` 校验；请求和响应不执行字符串转数字的隐式兼容。
 - [ ] **Step 4: 管理页面**：知识库列表/表单、三级范围编辑、文档表、上传/更新/启停/删除、版本/阶段/块数/模型/错误详情；有界轮询并在页面隐藏时停止。
 - [ ] **Step 5: 菜单权限**：幂等增加 AI 助手、知识库管理、知识问答和 `ai:knowledge:*` 权限，不覆盖现有授权。
 - [ ] **Step 6: 运行绿灯**：运行 Step 2 与 `npm.cmd run build`；提交 `feat: 新增知识库浏览器管理能力`。
@@ -331,7 +333,7 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - [ ] **Step 4: 同步中文文档**：说明架构、配置、全部状态数值表、权限、索引重建、任务恢复、会话删除/审计保留、SSE、监控和故障处理。
 - [ ] **Step 5: 完整后端验证**：`mvn -f campus/pom.xml test`；`mvn -f campus/pom.xml package -DskipTests`；旧实现 `rg` 扫描无匹配。
 - [ ] **Step 6: 完整前端验证**：在 `campus-web` 运行 `npm.cmd test -- --run` 和 `npm.cmd run build`。
-- [ ] **Step 7: 最终枚举门禁**：运行 `AiStatusEnumContractTest`；`rg -n "private final (int|String) code|\.ordinal\(\)" campus/src/main/java/com/lcx/campus/ai campus/src/main/java/com/lcx/campus/enums` 无违规匹配。
+- [ ] **Step 7: 最终枚举门禁**：运行 `AiStatusEnumContractTest` 和 `AiEnumFieldContractTest`；`rg -n "private final (int|String) code|\.ordinal\(\)" campus/src/main/java/com/lcx/campus/ai campus/src/main/java/com/lcx/campus/enums` 无违规匹配；前端测试证明数字字符串、枚举名称和小数均被拒绝。
 - [ ] **Step 8: 安全验收**：运行 Schema、越权、会话删除和 Redis 蓝绿集成测试，确认跨租户/角色/部门不可见、会话物理删除、审计保留、切换无空窗。
 - [ ] **Step 9: 提交**：`refactor: 完成校园知识库 Agent 生产化切换`。
 
@@ -341,7 +343,7 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - [ ] DeepSeek/Ollama 仅通过自有 Port 接入，Redis Stack 支持向量 + BM25 和蓝绿发布。
 - [ ] MySQL 保存完整历史，Redis 工作记忆可重建；会话物理删除且审计保留。
 - [ ] 三级权限由后端强制过滤，模型和客户端不能扩大范围。
-- [ ] 所有状态枚举 `code` 均为 `Integer`，全链路仅传数值码。
+- [ ] 所有状态枚举 `code` 均为 `Integer`；后端所有枚举对接字段均为 `Integer`；前端均为经 `Number.isInteger` 校验的整数 number，全链路不接受字符串或小数状态码。
 - [ ] 四种文档可摄取，扫描 PDF 进入 `OCR_REQUIRED(6)`。
 - [ ] 浏览器端知识管理、多会话流式问答和引用定位可用。
 - [ ] 质量、安全、故障、后端、前端和构建验证全部通过。
