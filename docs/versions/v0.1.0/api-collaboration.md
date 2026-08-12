@@ -161,3 +161,11 @@
 
 - `POST /teacher/addTeacher` 新增教师时，前端必须提交非空 `teacherId` 教师工号。
 - 后端对新增教师启用分组校验；`teacherId` 为空或仅包含空白字符时，请求会被参数校验拦截，不再进入 `teacher` 表插入流程。
+
+## 2026-08-12 数据字典协作约定
+
+- 业务页读取启用字典项：`GET /dict-data/type/{dictType}`，只要用户已认证即可调用。
+- 响应 `data` 为数组，元素结构为 `{ value: number, label: string, listClass: string, defaultOption: boolean }`。
+- 前后端、数据库与 Java 枚举之间传递数值 `value`，不传递 `"0"` 等数字字符串，也不使用 `MALE`、`ACTIVE` 等枚举常量名作为业务值。
+- 中文 `label` 和 `listClass` 只用于展示，不参与状态机判断；按钮可用性等业务判断必须使用数值编码。
+- 字典管理写接口完成后会清理后端缓存，前端管理页同时清理对应 Pinia 缓存，业务页下次加载时获取新值。

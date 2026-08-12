@@ -181,3 +181,11 @@ mvn test
 
 - `POST /teacher/addTeacher` 新增教师时启用 `User.AddUserGroup` 与 `Teacher.addTeacher` 校验分组。
 - 新增教师必须提交 `teacherId` 教师工号，后端使用 `@NotBlank` 校验，避免 `teacher.teacher_id` 非空字段在插入时缺失。
+
+## 2026-08-12 数据字典补充
+
+- `DictTypeController` 和 `DictDataController` 已实现分页、详情、新增、修改、删除及缓存刷新能力，管理接口统一使用 `system:dict:list/query/add/edit/remove` 权限。
+- `GET /dict-data/type/{dictType}` 是已认证业务页面的通用读取接口，不要求字典管理权限。
+- 字典值、Java 枚举 `code`、业务字段和接口字段统一使用数值；字典数据 `dict_value` 限制为 `0~255`。
+- Redis 键为 `sys_dict:{dictType}`；读取异常时回源数据库，写入成功后清理相关类型缓存，Redis 故障不阻断业务读取。
+- 数据模型、内置类型和扩展约束见 `docs/versions/v0.1.0/data-dictionary-implementation.md`。

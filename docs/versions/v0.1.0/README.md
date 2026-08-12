@@ -15,6 +15,7 @@
 9. [SaaS 多租户账号与身份模型规划](./user-teacher-student-refactor-plan.md)：账号、学校租户、用户身份、教师/学生/职工档案和权限隔离设计。
 10. [2026-05-24 用户身份与宿舍模块实施记录](./implementation-progress-20260524.md)。
 11. [实施计划归档](./plans/2026-05-24-multi-tenant-identity-and-dorm.md)：早期多租户身份与宿舍模块实施计划。
+12. [全平台数据字典实施说明](./data-dictionary-implementation.md)：数值编码、数据模型、缓存、接口、前端复用与新增字典约束。
 
 ## 配套长期规范
 
