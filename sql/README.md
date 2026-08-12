@@ -21,7 +21,7 @@ sql/
 
 ## 版本含义
 
-- `v0.0.0/baseline/campus.sql`：由 `20260524_before_identity_and_dorm_refactor.sql` 快照迁移而来，表示身份与宿舍重构前的完整结构。
+- `v0.0.0/baseline/campus.sql`：初代开发时设计的数据库结构与数据。
 - `v0.0.0/migrations/`：从 `v0.0.0` 演进到 `v0.1.0` 的正式增量脚本。
 - `v0.1.0/baseline/campus.sql`：由原后端最新完整基线迁移而来，表示当前最新完整基线。
 - `v0.1.0/migrations/V20260812_001__numeric_data_dictionary.sql`：将字典值与相关业务字段统一为数值编码，并初始化全平台 11 类字典。

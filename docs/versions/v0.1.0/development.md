@@ -173,6 +173,12 @@ npm run build
 - 新增或修改前端必填表单项时，应同步检查后端 DTO/PO 校验注解与 Controller `@Validated` 分组，避免只在前端拦截。
 - 新增教师场景中，`teacherId` 教师工号必须由前端提交，并由后端 `Teacher.addTeacher` 分组进行非空白校验。
 
+## 2026-08-12 宿舍公寓管理验证补充
+
+- `campus-web/src/utils/permission.js` 已删除，公寓管理和字典管理页面不再进行按钮级前端权限隐藏；接口权限仍由后端 `@PreAuthorize` 强制校验。
+- 前端构建验证命令为 `cd campus-web && npm run build`。
+- 端到端手工验收需要准备可登录的后端、MySQL 和 Redis：从空数据依次新增楼栋、房间和床位，确认楼栋聚合结构刷新后可作为自选规则和自动分配的宿舍范围来源；该步骤不使用模板配置中的连接信息代替真实运行环境。
+
 ## 2026-08-12 数据字典运行与验证
 
 - 现有 `v0.1.0` 开发库按顺序执行 `sql/v0.1.0/migrations/V20260812_001__numeric_data_dictionary.sql`；脚本会校验存量数据可否安全转为 `0~255` 数值。
