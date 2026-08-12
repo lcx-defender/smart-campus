@@ -2,20 +2,18 @@
 import { ref } from 'vue'
 import { Search, Refresh } from '@element-plus/icons-vue'
 import { pageDormAssignmentRecord } from '@/api/campus/dorm'
+import { DICT_TYPES } from '@/constants/dictTypes.js'
+import { useDict } from '@/utils/dict.js'
+import DictTag from '@/components/DictTag/index.vue'
+
+const { [DICT_TYPES.DORM_ASSIGNMENT_OPERATE_TYPE]: operateTypeOptions } = useDict(
+  DICT_TYPES.DORM_ASSIGNMENT_OPERATE_TYPE
+)
 
 const searchForm = ref({ studentKeyword: '', operateType: null, batchNo: '', pageNo: 1, pageSize: 10 })
 const tableData = ref([])
 const total = ref(0)
 const loading = ref(false)
-
-const operateTypeMap = {
-  1: '学生自选',
-  2: '自动分配',
-  3: '管理员分配',
-  4: '批量分配',
-  5: '退宿',
-  6: '调宿'
-}
 
 const loadList = async () => {
   loading.value = true
@@ -47,7 +45,7 @@ loadList()
       <div class="toolbar">
         <el-input v-model="searchForm.studentKeyword" placeholder="学生姓名/学号" clearable />
         <el-select v-model="searchForm.operateType" placeholder="操作类型" clearable>
-          <el-option v-for="(label, value) in operateTypeMap" :key="value" :label="label" :value="Number(value)" />
+          <el-option v-for="item in operateTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
         <el-input v-model="searchForm.batchNo" placeholder="批次号" clearable />
         <el-button type="primary" :icon="Search" @click="handleSearch">搜索</el-button>
@@ -58,7 +56,7 @@ loadList()
         <el-table-column prop="studentNo" label="学号" width="120" />
         <el-table-column prop="studentName" label="姓名" width="120" />
         <el-table-column label="操作类型" width="120">
-          <template #default="{ row }">{{ operateTypeMap[row.operateType] || row.operateType }}</template>
+          <template #default="{ row }"><DictTag :options="operateTypeOptions" :value="row.operateType" /></template>
         </el-table-column>
         <el-table-column prop="batchNo" label="批次号" min-width="160" />
         <el-table-column label="原床位" min-width="180">

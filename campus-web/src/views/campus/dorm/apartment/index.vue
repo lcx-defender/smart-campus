@@ -18,6 +18,19 @@ import {
   pageDormBuilding,
   unlockDormBed
 } from '@/api/campus/dorm'
+import { DICT_TYPES } from '@/constants/dictTypes.js'
+import { getDictLabel, useDict } from '@/utils/dict.js'
+import DictTag from '@/components/DictTag/index.vue'
+
+const {
+  [DICT_TYPES.DORM_BUILDING_GENDER]: buildingGenderOptions,
+  [DICT_TYPES.DORM_RESOURCE_STATUS]: dormResourceStatusOptions,
+  [DICT_TYPES.DORM_BED_STATUS]: dormBedStatusOptions
+} = useDict(
+  DICT_TYPES.DORM_BUILDING_GENDER,
+  DICT_TYPES.DORM_RESOURCE_STATUS,
+  DICT_TYPES.DORM_BED_STATUS
+)
 
 const searchForm = ref({ buildingName: '', pageNo: 1, pageSize: 10 })
 const buildingList = ref([])
@@ -42,7 +55,7 @@ const buildingForm = reactive({
   buildingName: '',
   buildingGender: 0,
   totalFloors: 1,
-  status: '0',
+  status: 0,
   remark: ''
 })
 
@@ -52,7 +65,7 @@ const roomForm = reactive({
   floorNum: 1,
   roomNo: '',
   roomType: 4,
-  status: '0',
+  status: 0,
   remark: ''
 })
 
@@ -60,7 +73,7 @@ const bedForm = reactive({
   bedId: null,
   roomId: null,
   bedNo: 1,
-  status: '0',
+  status: 0,
   remark: ''
 })
 
@@ -84,25 +97,6 @@ const bedRules = {
   status: [{ required: true, message: '请选择状态', trigger: 'change' }]
 }
 
-const bedStatusMap = {
-  '0': '空闲',
-  '1': '已入住',
-  '2': '锁定',
-  '3': '维修'
-}
-
-const roomStatusMap = {
-  '0': '正常',
-  '1': '维修中',
-  '2': '停用'
-}
-
-const buildingGenderMap = {
-  0: '未配置',
-  1: '男生',
-  2: '女生'
-}
-
 const selectedBuildingId = computed(() => selectedBuilding.value?.buildingId || null)
 
 const resetBuildingForm = () => {
@@ -112,7 +106,7 @@ const resetBuildingForm = () => {
     buildingName: '',
     buildingGender: 0,
     totalFloors: 1,
-    status: '0',
+    status: 0,
     remark: ''
   })
 }
@@ -124,7 +118,7 @@ const resetRoomForm = () => {
     floorNum: 1,
     roomNo: '',
     roomType: 4,
-    status: '0',
+    status: 0,
     remark: ''
   })
 }
@@ -134,7 +128,7 @@ const resetBedForm = (roomId = null) => {
     bedId: null,
     roomId,
     bedNo: 1,
-    status: '0',
+    status: 0,
     remark: ''
   })
 }
@@ -330,7 +324,7 @@ loadBuildings()
             <el-table-column prop="buildingName" label="楼栋" min-width="140" />
             <el-table-column prop="campusName" label="校区" min-width="120" />
             <el-table-column prop="buildingGender" label="性别" width="90">
-              <template #default="{ row }">{{ buildingGenderMap[row.buildingGender] || '未配置' }}</template>
+              <template #default="{ row }"><DictTag :options="buildingGenderOptions" :value="row.buildingGender" /></template>
             </el-table-column>
             <el-table-column prop="totalFloors" label="楼层" width="80" />
             <el-table-column label="操作" width="150" fixed="right">
@@ -360,7 +354,7 @@ loadBuildings()
                 <div v-for="roomNode in floor.rooms" :key="getRoomEntity(roomNode).roomId" class="room-block">
                   <div class="room-title">
                     <span>{{ getRoomEntity(roomNode).roomNo }}</span>
-                    <span class="room-meta">{{ getRoomEntity(roomNode).roomType }}人间 · {{ roomStatusMap[getRoomEntity(roomNode).status] || getRoomEntity(roomNode).status }}</span>
+                    <span class="room-meta">{{ getRoomEntity(roomNode).roomType }}人间 · {{ getDictLabel(dormResourceStatusOptions, getRoomEntity(roomNode).status) }}</span>
                   </div>
                   <div class="room-actions">
                     <el-button link type="primary" :icon="Edit" @click="openRoomDialog(roomNode)">编辑</el-button>
@@ -369,13 +363,12 @@ loadBuildings()
                     <el-button link type="warning" :icon="MagicStick" @click="handleBatchGenerateBeds(roomNode)">批量生成</el-button>
                   </div>
                   <div class="bed-list">
-                    <el-tag v-for="bed in getRoomBeds(roomNode)" :key="bed.bedId" class="bed-tag"
-                      :type="bed.status === '0' ? 'success' : bed.status === '1' ? 'warning' : 'info'">
-                      <span>{{ bed.bedNo }}号床 {{ bedStatusMap[bed.status] || bed.status }} {{ bed.studentNo || bed.studentName || '' }}</span>
+                    <el-tag v-for="bed in getRoomBeds(roomNode)" :key="bed.bedId" class="bed-tag">
+                      <span>{{ bed.bedNo }}号床 {{ getDictLabel(dormBedStatusOptions, bed.status) }} {{ bed.studentNo || bed.studentName || '' }}</span>
                       <span class="bed-actions">
                         <el-button link type="primary" :icon="Edit" @click.stop="openBedDialog(roomNode, bed)" />
-                        <el-button v-if="bed.status === '0'" link type="warning" :icon="Lock" @click.stop="handleLockBed(bed)" />
-                        <el-button v-if="bed.status === '2'" link type="success" :icon="Unlock" @click.stop="handleUnlockBed(bed)" />
+                        <el-button v-if="bed.status === 0" link type="warning" :icon="Lock" @click.stop="handleLockBed(bed)" />
+                        <el-button v-if="bed.status === 2" link type="success" :icon="Unlock" @click.stop="handleUnlockBed(bed)" />
                         <el-button link type="danger" :icon="Delete" @click.stop="handleDeleteBed(bed)" />
                       </span>
                     </el-tag>
@@ -398,9 +391,7 @@ loadBuildings()
         </el-form-item>
         <el-form-item label="楼栋性别" prop="buildingGender">
           <el-select v-model="buildingForm.buildingGender" placeholder="请选择">
-            <el-option label="未配置" :value="0" />
-            <el-option label="男生" :value="1" />
-            <el-option label="女生" :value="2" />
+            <el-option v-for="item in buildingGenderOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="总楼层数" prop="totalFloors">
@@ -408,8 +399,7 @@ loadBuildings()
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="buildingForm.status">
-            <el-radio label="0">正常</el-radio>
-            <el-radio label="1">停用</el-radio>
+            <el-radio v-for="item in dormResourceStatusOptions" :key="item.value" :value="item.value">{{ item.label }}</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="备注">
@@ -435,9 +425,7 @@ loadBuildings()
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="roomForm.status">
-            <el-radio label="0">正常</el-radio>
-            <el-radio label="1">维修中</el-radio>
-            <el-radio label="2">停用</el-radio>
+            <el-radio v-for="item in dormResourceStatusOptions" :key="item.value" :value="item.value">{{ item.label }}</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="备注">
@@ -457,9 +445,7 @@ loadBuildings()
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="bedForm.status">
-            <el-radio label="0">空闲</el-radio>
-            <el-radio label="2">锁定</el-radio>
-            <el-radio label="3">维修</el-radio>
+            <el-radio v-for="item in dormBedStatusOptions.filter(item => item.value !== 1)" :key="item.value" :value="item.value">{{ item.label }}</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="备注">
