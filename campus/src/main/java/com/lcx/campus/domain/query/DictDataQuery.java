@@ -23,5 +23,5 @@ public class DictDataQuery extends PageQuery {
     /**
      * 字典状态。
      */
-    private String dictStatus;
+    private Integer dictStatus;
 }

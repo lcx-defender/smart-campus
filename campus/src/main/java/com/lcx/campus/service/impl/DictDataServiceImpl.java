@@ -44,7 +44,7 @@ public class DictDataServiceImpl extends ServiceImpl<DictDataMapper, DictData> i
         Page<DictData> queryPage = query.toMpPage();
         Page<DictData> resPage = lambdaQuery()
                 .eq(StringUtils.hasText(query.getDictType()), DictData::getDictType, query.getDictType())
-                .eq(StringUtils.hasText(query.getDictStatus()), DictData::getDictStatus, query.getDictStatus())
+                .eq(query.getDictStatus() != null, DictData::getDictStatus, query.getDictStatus())
                 .like(StringUtils.hasText(query.getDictLabel()), DictData::getDictLabel, query.getDictLabel())
                 .page(queryPage);
         return PageVo.of(resPage);

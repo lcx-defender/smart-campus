@@ -19,4 +19,9 @@ public class DictTypeQuery extends PageQuery {
      * 字典类型编码。
      */
     private String dictType;
+
+    /**
+     * 字典类型状态。
+     */
+    private Integer status;
 }

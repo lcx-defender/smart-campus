@@ -6,6 +6,7 @@
         select dict_id,
                dict_name,
                dict_type,
+               status,
                create_by,
                create_time,
                update_by,
@@ -13,5 +14,30 @@
                remark
         from sys_dict_type
         where dict_type = #{dictType}
+    </select>
+
+    <select id="selectTypePage" resultType="com.lcx.campus.domain.vo.DictTypeVo">
+        SELECT t.dict_id,
+               t.dict_name,
+               t.dict_type,
+               t.status,
+               COUNT(d.dict_code) AS dataCount,
+               t.create_time,
+               t.remark
+        FROM sys_dict_type t
+        LEFT JOIN sys_dict_data d ON d.dict_type = t.dict_type
+        <where>
+            <if test="query.dictName != null and query.dictName != ''">
+                AND t.dict_name LIKE CONCAT('%', #{query.dictName}, '%')
+            </if>
+            <if test="query.dictType != null and query.dictType != ''">
+                AND t.dict_type LIKE CONCAT(#{query.dictType}, '%')
+            </if>
+            <if test="query.status != null">
+                AND t.status = #{query.status}
+            </if>
+        </where>
+        GROUP BY t.dict_id, t.dict_name, t.dict_type, t.status, t.create_time, t.remark
+        ORDER BY t.dict_id DESC
     </select>
 </mapper>

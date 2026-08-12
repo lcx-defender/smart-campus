@@ -2,4 +2,46 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.lcx.campus.mapper.DictDataMapper">
 
+    <sql id="dictDataColumns">
+        d.dict_code, d.dict_sort, d.dict_label, d.dict_value, d.dict_type,
+        d.css_class, d.list_class, d.is_default, d.dict_status,
+        d.create_by, d.create_time, d.update_by, d.update_time, d.remark
+    </sql>
+
+    <select id="selectDataPage" resultType="com.lcx.campus.domain.po.DictData">
+        SELECT <include refid="dictDataColumns"/>
+        FROM sys_dict_data d
+        <where>
+            <if test="query.dictType != null and query.dictType != ''">
+                AND d.dict_type = #{query.dictType}
+            </if>
+            <if test="query.dictLabel != null and query.dictLabel != ''">
+                AND d.dict_label LIKE CONCAT('%', #{query.dictLabel}, '%')
+            </if>
+            <if test="query.dictStatus != null">
+                AND d.dict_status = #{query.dictStatus}
+            </if>
+        </where>
+        ORDER BY d.dict_sort ASC, d.dict_code ASC
+    </select>
+
+    <select id="selectEnabledOptions" resultType="com.lcx.campus.domain.vo.DictOptionVo">
+        SELECT d.dict_value AS value,
+               d.dict_label AS label,
+               d.list_class AS listClass,
+               CASE WHEN d.is_default = 1 THEN TRUE ELSE FALSE END AS defaultOption
+        FROM sys_dict_data d
+        JOIN sys_dict_type t ON t.dict_type = d.dict_type
+        WHERE d.dict_type = #{dictType}
+          AND t.status = 1
+          AND d.dict_status = 1
+        ORDER BY d.dict_sort ASC, d.dict_code ASC
+    </select>
+
+    <select id="countByDictType" resultType="long">
+        SELECT COUNT(*)
+        FROM sys_dict_data
+        WHERE dict_type = #{dictType}
+    </select>
+
 </mapper>
