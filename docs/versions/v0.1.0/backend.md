@@ -7,6 +7,8 @@
 - 新增知识库、文档摄取、任务、会话和消息状态枚举。所有枚举显式使用 `Integer code`，非法 code 通过 `fromCode(Integer)` 拒绝。
 - 与枚举对接的 Controller 入参、Command、Query、DTO、VO、PO 和事件字段统一使用 `Integer`，领域边界显式转换为枚举。
 - 新增 `V20260813_003__create_ai_knowledge_agent_tables.sql`，包含知识、摄取、会话、引用、反馈和评估共 14 张事实表。AI 表不使用数据库外键，会话删除由应用服务事务显式完成，独立操作审计不受影响。
+- 新增 `/ai/knowledge-base` 知识库管理接口。应用层通过 Port 获取当前登录用户的 `tenantId/userId/identityId`，客户端不能提交授权身份上下文。
+- 知识库可见范围支持全校、角色和部门三级。角色归属通过 `sys_identity_role.tenant_id` 校验；部门归属沿 `sys_dept.parent_id` 追溯至当前学校根节点；主记录和范围关系在同一事务内写入。
 
 ## 项目定位
 

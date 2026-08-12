@@ -9,6 +9,9 @@
 - 知识库、文档、摄取任务、会话和消息的状态均由后端枚举定义，接口字段统一传 JSON integer，不传枚举名称或数字字符串。
 - 当前数据库迁移为 `sql/v0.1.0/migrations/V20260813_003__create_ai_knowledge_agent_tables.sql`。接口不得接受客户端提供的 `tenantId`、当前角色或当前部门作为授权依据。
 - 用户删除会话时，后端应用事务物理删除会话、消息、引用和反馈；独立操作审计继续保留。
+- 知识库管理接口统一位于 `/ai/knowledge-base`：`POST /page`、`GET /{knowledgeBaseId}`、`POST /`、`PUT /{knowledgeBaseId}`、`PUT /{knowledgeBaseId}/status`、`DELETE /{knowledgeBaseId}`。
+- 权限依次为 `ai:knowledge:list/query/add/edit/remove`。前端可提交知识库配置中的 `roleIds`、`departmentIds`，但后端会验证其属于当前租户；前端不得提交 `tenantId`、当前用户角色或当前用户部门。
+- `status` 与 `isSchoolWide` 必须是 JSON integer；数字字符串和小数会在反序列化阶段被拒绝。`isSchoolWide = 1` 时后端清空角色、部门范围，避免产生歧义配置。
 
 ## 基础约定
 

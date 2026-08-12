@@ -2,7 +2,10 @@ package com.lcx.campus.ai.infrastructure.persistence;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.AbstractWrapper;
+import com.lcx.campus.ai.domain.model.KnowledgeBase;
+import com.lcx.campus.ai.infrastructure.persistence.mapper.AiKnowledgeBaseDeptMapper;
 import com.lcx.campus.ai.infrastructure.persistence.mapper.AiKnowledgeBaseMapper;
+import com.lcx.campus.ai.infrastructure.persistence.mapper.AiKnowledgeBaseRoleMapper;
 import com.lcx.campus.ai.infrastructure.persistence.po.AiKnowledgeBasePo;
 import com.lcx.campus.ai.infrastructure.persistence.repository.AiKnowledgeBaseRepository;
 import org.junit.jupiter.api.Test;
@@ -25,9 +28,11 @@ class AiRepositoryTenantIsolationTest {
         expected.setKnowledgeBaseId(21L);
         expected.setTenantId(7L);
         when(mapper.selectOne(any(Wrapper.class))).thenReturn(expected);
-        AiKnowledgeBaseRepository repository = new AiKnowledgeBaseRepository(mapper);
+        AiKnowledgeBaseRepository repository = new AiKnowledgeBaseRepository(mapper,
+                mock(AiKnowledgeBaseRoleMapper.class), mock(AiKnowledgeBaseDeptMapper.class));
 
-        assertThat(repository.findById(7L, 21L)).containsSame(expected);
+        assertThat(repository.findById(7L, 21L)).contains(new KnowledgeBase(
+                21L, 7L, null, null, null, null, null, null));
 
         ArgumentCaptor<Wrapper<AiKnowledgeBasePo>> captor = ArgumentCaptor.forClass(Wrapper.class);
         verify(mapper).selectOne(captor.capture());

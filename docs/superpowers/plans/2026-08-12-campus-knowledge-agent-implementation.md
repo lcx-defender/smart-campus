@@ -115,11 +115,11 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - Create: `campus/src/main/java/com/lcx/campus/ai/domain/service/KnowledgeAccessPolicy.java`
 - Test: `campus/src/test/java/com/lcx/campus/ai/{api,application}/KnowledgeBase*Test.java`
 
-- [ ] **Step 1: 编写失败测试**：管理员 CRUD；普通用户 403；跨租户 ID 不存在；DTO/VO 状态字段反射类型为 `Integer`；字符串、小数状态返回 400，整数状态正常；角色/部门必须属于当前租户。
-- [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=KnowledgeBaseControllerTest,KnowledgeBaseApplicationServiceTest" test`。
-- [ ] **Step 3: 实现 API**：`/ai/knowledge-base` 下分页、详情、新增、修改、状态修改、删除；权限为 `ai:knowledge:list/query/add/edit/remove`。
-- [ ] **Step 4: 实现范围策略**：仅从 `SecurityUtils` 和后端角色/部门服务构造不可变授权范围，接口不接受“当前用户角色/部门”。
-- [ ] **Step 5: 运行绿灯并提交**：运行 Step 2，提交 `feat: 实现知识库管理与三级可见范围`。
+- [x] **Step 1: 编写失败测试**：管理员 CRUD；普通用户 403；跨租户 ID 不存在；DTO/VO 状态字段反射类型为 `Integer`；字符串、小数状态返回 400，整数状态正常；角色/部门必须属于当前租户。
+- [x] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=KnowledgeBaseControllerTest,KnowledgeBaseApplicationServiceTest" test`。
+- [x] **Step 3: 实现 API**：`/ai/knowledge-base` 下分页、详情、新增、修改、状态修改、删除；权限为 `ai:knowledge:list/query/add/edit/remove`。
+- [x] **Step 4: 实现范围策略**：仅从 `SecurityUtils` 和后端角色/部门服务构造不可变授权范围，接口不接受“当前用户角色/部门”。
+- [x] **Step 5: 运行绿灯并提交**：运行 Step 2，提交 `feat: 实现知识库管理与三级可见范围`。
 
 ---
 
