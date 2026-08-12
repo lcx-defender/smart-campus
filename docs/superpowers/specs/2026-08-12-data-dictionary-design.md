@@ -42,9 +42,17 @@
 
 字典类型在全平台范围内唯一，不按 `tenantId` 隔离。Redis 缓存键不包含租户信息，所有身份读取同一套启用字典。
 
-### 3.2 编码兼容
+### 3.2 数值编码统一
 
-所有 `dictValue` 完全沿用现有数据库、接口、Java 枚举、常量及前端映射中的编码，不重新编号，不迁移业务表历史值。字典只新增“编码—标签—样式—排序”映射。
+本项目的数据字典只承载取值范围有限的数值枚举，不允许将 `MALE`、`ACTIVE`、`SUCCESS`、`A01` 等英文或混合字符串写入 `dictValue`：
+
+- `dictValue`、对应业务表字段、Java 枚举 `code`、DTO/VO/Query 字段和 JSON 值统一使用整数。
+- 所有现有编码的数值及业务含义保持不变，不重新编号。
+- Java 枚举常量名使用英文大写下划线形式，例如 `APPROVED`。
+- `dictLabel` 和枚举说明使用中文，例如“已通过”。
+- 禁止使用 Java 枚举的 `ordinal()` 作为持久化编码。
+
+字典只用于 `0–255` 范围内的状态、类型、级别等小型枚举。行政区划代码、学校/专业/班级主键、HTTP 状态码、超过 255 的行业代码以及字符串状态不纳入本数据字典，应继续使用业务表、独立基础数据表或专用常量模型。
 
 ### 3.3 业务规则与展示配置分离
 
@@ -86,7 +94,7 @@ Java 枚举和常量继续负责合法值校验、权限判断、审批流及宿
 
 在现有字段基础上增加：
 
-- `status char(1) NOT NULL DEFAULT '1'`：`1` 正常、`0` 停用。
+- `status tinyint unsigned NOT NULL DEFAULT 1`：`1` 正常、`0` 停用。
 
 约束：
 
@@ -101,7 +109,13 @@ Java 枚举和常量继续负责合法值校验、权限判断、审批流及宿
 
 在现有字段基础上增加：
 
-- `dict_sort int NOT NULL DEFAULT 0`：显示顺序，升序排列，同序时按 `dict_code` 升序。
+- `dict_sort smallint unsigned NOT NULL DEFAULT 0`：显示顺序，升序排列，同序时按 `dict_code` 升序。
+
+同步调整：
+
+- `dict_value tinyint unsigned NOT NULL`：字典编码，取值范围 `0–255`。
+- `is_default tinyint unsigned NOT NULL DEFAULT 0`：`0` 否、`1` 是。
+- `dict_status tinyint unsigned NOT NULL DEFAULT 1`：`0` 停用、`1` 正常。
 
 保留现有字段名 `dict_status`，不改为若依的 `status`。
 
@@ -110,12 +124,29 @@ Java 枚举和常量继续负责合法值校验、权限判断、审批流及宿
 - `dict_label`、`dict_value`、`dict_type` 非空。
 - 唯一索引：`(dict_type, dict_value)`。
 - 查询索引：`(dict_type, dict_status, dict_sort)`。
-- `dict_label`、`dict_value` 写入前执行 `trim`。
-- `is_default` 仅允许 `Y`、`N`。
+- `dict_label` 写入前执行 `trim`；`dict_value` 只接受 `0–255` 的整数。
+- `is_default`、`dict_status` 只接受 `0`、`1`。
 - 同一类型最多一个启用的默认项，由服务层事务保证。
 - `list_class` 仅允许空值、`primary`、`success`、`info`、`warning`、`danger`。
 
-### 5.3 样式字段
+### 5.3 字段类型对照
+
+| 字段 | MySQL 类型 | Java 类型 | JSON 类型 |
+| --- | --- | --- | --- |
+| `sys_dict_type.status` | `tinyint unsigned` | `Integer` | number |
+| `sys_dict_data.dict_code` | `bigint` | `Long` | number |
+| `sys_dict_data.dict_sort` | `smallint unsigned` | `Integer` | number |
+| `sys_dict_data.dict_label` | `varchar(100)` | `String` | string |
+| `sys_dict_data.dict_value` | `tinyint unsigned` | `Integer` | number |
+| `sys_dict_data.dict_type` | `varchar(100)` | `String` | string |
+| `sys_dict_data.is_default` | `tinyint unsigned` | `Integer` | number |
+| `sys_dict_data.dict_status` | `tinyint unsigned` | `Integer` | number |
+| `sys_dict_data.list_class` | `varchar(20)` | `String` | string |
+| `sys_dict_data.css_class` | `varchar(100)` | `String` | string |
+
+审计字段继续沿用 `String`、`LocalDateTime` 等现有类型。
+
+### 5.4 样式字段
 
 - `list_class` 是可选的 Element Plus 标签语义样式，只影响 `DictTag` 的颜色和外观。
 - `css_class` 保留数据库字段，第一期不在管理页面开放编辑。
@@ -137,7 +168,7 @@ Java 枚举和常量继续负责合法值校验、权限判断、审批流及宿
 | `dorm_bed_status` | 床位状态 | `DormConstants` |
 | `dorm_assignment_operate_type` | 分配记录操作类型 | `DormConstants` |
 
-初始化时逐项核对代码和现有数据，保持编码类型和含义不变。字典表统一将 `dict_value` 存为字符串，前端比较时执行字符串归一化，提交业务接口时仍保持目标字段原有的字符串或数字类型。
+初始化时逐项核对代码和现有数据，保持编码数值和业务含义不变。字典表、业务表、Java 枚举、接口和前端统一使用数值类型，不再进行数字字符串归一化。
 
 统一显示文案：
 
@@ -146,7 +177,30 @@ Java 枚举和常量继续负责合法值校验、权限判断、审批流及宿
 - 审批 `2` 显示“已驳回”。
 - 审批 `3` 显示“已撤销”。
 
-这些文案调整不修改后端枚举名称、编码或校验逻辑。
+这些文案调整不修改后端枚举常量名、编码数值或校验逻辑；参与字典的枚举 `code` 类型统一调整为 `Integer`。
+
+### 6.1 首批业务字段类型统一
+
+本次实施同步将首批字典对应字段统一为数值类型：
+
+| 业务字段 | MySQL 类型 | Java 类型 |
+| --- | --- | --- |
+| `sys_user.sex` | `tinyint unsigned` | `Integer` |
+| `sys_user.user_status` | `tinyint unsigned` | `Integer` |
+| `leave_info.leave_type` | `tinyint unsigned` | `Integer` |
+| `leave_info.approval_status` | `tinyint unsigned` | `Integer` |
+| `student.academic_status` | `tinyint unsigned` | `Integer` |
+| `teacher.position_status` | `tinyint unsigned` | `Integer` |
+| `staff.position_status` | `tinyint unsigned` | `Integer` |
+| `dorm_building.building_gender` | `tinyint unsigned` | `Integer` |
+| `dorm_building.status` | `tinyint unsigned` | `Integer` |
+| `dorm_room.status` | `tinyint unsigned` | `Integer` |
+| `dorm_bed.status` | `tinyint unsigned` | `Integer` |
+| `dorm_bed_assignment_record.operate_type` | `tinyint unsigned` | `Integer` |
+
+对应 PO、DTO、VO、Query、Java 枚举和常量同步改为 `Integer`。`LeaveInfoQuery` 当前与 PO 类型不一致的问题一并修正。`PositionStatus` 增加明确的整数 `code`，不使用枚举声明顺序推导编码。
+
+实施前必须对各字段执行数据检查，确认不存在空字符串、非数字、负数或大于 255 的值；检查不通过时迁移中止并先完成数据订正，不允许依赖 MySQL 隐式转换吞掉异常值。
 
 ## 7. 后端接口设计
 
@@ -187,6 +241,7 @@ Java 枚举和常量继续负责合法值校验、权限判断、审批流及宿
 - 修改类型编码时，在同一事务内同步更新所属数据项，并使新旧类型缓存同时失效。
 - 新增或修改数据项时校验所属类型存在。
 - 同一类型的 `dict_value` 必须唯一。
+- `dict_value`、`dict_sort`、状态和默认标记必须通过数值范围校验，禁止由字符串隐式转换。
 - 修改数据项所属类型时，同时使原类型和新类型缓存失效。
 - 将数据项设为启用默认项时，在同一事务内取消该类型其他默认项。
 - 批量写操作必须原子执行，任一校验失败则整体回滚。
@@ -244,11 +299,11 @@ Java 枚举和常量继续负责合法值校验、权限判断、审批流及宿
 
 - `campus-web/src/api/system/dict.js`：封装类型、数据项和业务读取接口。
 - `campus-web/src/store/dict.js`：以 `dictType` 为键缓存当前会话数据。
-- `campus-web/src/utils/dict.js`：提供 `useDict(...dictTypes)`、`getDictLabel()` 和值归一化。
+- `campus-web/src/utils/dict.js`：提供 `useDict(...dictTypes)` 和 `getDictLabel()`，输入与返回值均按数值编码处理。
 - `campus-web/src/constants/dictTypes.js`：集中维护字典类型常量。
 - `campus-web/src/components/DictTag/index.vue`：完成标签回显。
 
-`DictTag` 支持字符串、数字、数组和逗号分隔字符串。比较前统一转换为字符串；没有匹配项时显示原始值。`listClass` 为空时显示普通文本，否则显示对应的 Element Plus 标签。
+`DictTag` 支持单个数字和数字数组，只使用严格数值比较；不接受英文编码、数字字符串或逗号分隔字符串。没有匹配项时显示原始值。`listClass` 为空时显示普通文本，否则显示对应的 Element Plus 标签。
 
 管理员刷新服务端缓存后，同时清空当前浏览器的 Pinia 字典缓存。某类型的数据项写入成功后清除对应前端缓存，使后续访问重新加载。
 
@@ -274,14 +329,18 @@ Java 枚举和常量继续负责合法值校验、权限判断、审批流及宿
 
 按当前数据库版本规范新增迁移脚本，不修改已有历史迁移：
 
-1. 增加 `sys_dict_type.status`。
-2. 增加 `sys_dict_data.dict_sort`。
-3. 修正必要的非空约束。
-4. 增加唯一索引和查询索引。
-5. 插入首批字典类型和数据项。
-6. 同步更新 `sql/v0.1.0/baseline/campus.sql`。
+1. 对待迁移字段执行数值范围和异常值前置检查。
+2. 增加 `sys_dict_type.status`，类型为 `tinyint unsigned`。
+3. 将 `sys_dict_data.dict_value`、`is_default`、`dict_status` 改为 `tinyint unsigned`，增加 `smallint unsigned` 类型的 `dict_sort`。
+4. 将首批业务字段改为 `tinyint unsigned`。
+5. 修正必要的非空约束。
+6. 增加唯一索引和查询索引。
+7. 插入首批字典类型和数据项。
+8. 本次不自动修改 `sql/v0.1.0/baseline/campus.sql`；由项目负责人在版本发布时按数据库脚本版本规范从已升级环境导出并更新基线。
 
-初始化语句以稳定的 `dict_type`、`dict_value` 作为业务标识，不依赖自增主键建立逻辑关系。迁移不更新任何业务表历史数据。
+初始化语句以稳定的 `dict_type`、数值 `dict_value` 作为业务标识，不依赖自增主键建立逻辑关系。迁移只改变兼容字段的存储类型，不改变历史编码数值和业务含义。
+
+迁移脚本必须在注释中列出受影响字段、前置检查和回滚方式。回滚时只能恢复字段类型，不能删除迁移后新增或变更的业务数据；正式执行前应备份相关表结构与数据。
 
 实施时同步更新：
 
@@ -310,7 +369,8 @@ Java 枚举和常量继续负责合法值校验、权限判断、审批流及宿
 前端引入 Vitest 基础测试能力，覆盖：
 
 - `useDict()` 按需加载和 Pinia 复用；
-- 字符串、数字、数组的归一化；
+- 数值编码和数字数组的严格匹配；
+- 数字字符串、英文编码和越界编码的拒绝处理；
 - `getDictLabel()`；
 - `DictTag` 普通文本、标签样式和未匹配回退。
 
@@ -320,7 +380,7 @@ Java 枚举和常量继续负责合法值校验、权限判断、审批流及宿
 - 类型与数据项启停；
 - 样式预览和缓存刷新；
 - 用户、学生、教师、请假、角色、部门和宿舍页面；
-- 业务请求提交的编码和字段类型保持不变；
+- 业务请求提交统一为 JSON number，编码数值和业务含义保持不变；
 - 完整后端测试、前端测试和生产构建。
 
 ## 14. 验收标准
@@ -330,9 +390,9 @@ Java 枚举和常量继续负责合法值校验、权限判断、审批流及宿
 3. 首批接入页面不再维护重复的硬编码标签映射。
 4. 修改标签、排序或样式后，缓存失效并在后续读取中生效。
 5. 停用类型或数据项不出现在业务选项中。
-6. 历史业务编码未匹配时仍显示原始值，不出现空白。
+6. 历史业务编码数值未匹配时仍显示原始值，不出现空白。
 7. Redis 暂时不可用时，字典读取能够回源数据库。
-8. 现有业务表数据、接口编码和后端状态机不发生变化。
+8. 现有业务编码数值、中文含义和后端状态机不发生变化；相关字段的数据类型统一为整数。
 9. 不提供 Excel 导出、业务引用检测或使用次数统计。
 
 ## 15. 与 RuoYi-Vue3 的关系
