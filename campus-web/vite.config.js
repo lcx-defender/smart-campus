@@ -20,6 +20,10 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     },
   },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.js']
+  },
   // vite 相关配置
   server: {
     port: 80,
