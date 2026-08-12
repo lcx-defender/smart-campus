@@ -54,7 +54,6 @@ public class DormBedController {
      * @param query 查询参数
      * @return 可自选床位分页数据
      */
-    @PreAuthorize("hasAnyAuthority('dorm:bed:self-select')")
     @GetMapping("/self-select/list")
     public Result selfSelectList(DormBedQuery query) {
         return Result.success("可自选床位查询成功", dormBedService.selfSelectPage(query));
@@ -182,7 +181,6 @@ public class DormBedController {
      * @param dto 自选参数
      * @return 操作结果
      */
-    @PreAuthorize("hasAnyAuthority('dorm:bed:self-select')")
     @Log(title = "学生自选宿舍床位", businessType = BusinessType.UPDATE)
     @PostMapping("/self-select/choose")
     public Result selfSelect(@Validated @RequestBody DormBedSelfSelectDto dto) {

@@ -52,3 +52,9 @@ mysql -u <user> -p <database> < sql/v0.1.0/baseline/campus.sql
 - 不得在 SQL、脚本注释或测试数据中写入真实生产数据、真实密码、Token、AccessKey 或生产地址。
 
 详细规则见 [数据库脚本版本管理规范](../docs/database-script-versioning.md) 和 [SQL 规范](../docs/sql-standards.md)。
+
+## 2026-08-12 宿舍操作权限脚本
+
+- `v0.1.0/migrations/V20260812_002__complete_dorm_operation_permissions.sql` 在“公寓管理”下幂等新增 `dorm:bed:self-config` 与 `dorm:bed:assign` 两个按钮权限。
+- 脚本要求“公寓管理”父菜单唯一；若父菜单缺失或重复则不插入，避免错误挂载。
+- 脚本不创建宿管角色、不绑定任何角色，也不新增 `dorm:bed:self-select` 权限菜单。

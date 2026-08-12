@@ -6,6 +6,8 @@ import com.lcx.campus.domain.dto.DormBedBatchAssignDto;
 import com.lcx.campus.domain.dto.DormBedChangeDto;
 import com.lcx.campus.domain.dto.DormBedGenerateDto;
 import com.lcx.campus.domain.dto.DormBedOpenSelfSelectDto;
+import com.lcx.campus.domain.dto.DormBedSelfSelectDto;
+import com.lcx.campus.domain.query.DormBedQuery;
 import com.lcx.campus.domain.vo.DormBedBatchAssignResultVo;
 import com.lcx.campus.domain.vo.Result;
 import com.lcx.campus.service.IDormBedService;
@@ -15,11 +17,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -102,5 +107,31 @@ class DormBedControllerTest {
 
         assertEquals(HttpStatus.FAIL, result.getCode());
         verify(dormBedService).changeBed(dto);
+    }
+
+    @Test
+    void studentSelfSelectEndpointsDoNotRequireMenuPermission() throws NoSuchMethodException {
+        PreAuthorize listPermission = DormBedController.class
+                .getDeclaredMethod("selfSelectList", DormBedQuery.class)
+                .getAnnotation(PreAuthorize.class);
+        PreAuthorize choosePermission = DormBedController.class
+                .getDeclaredMethod("selfSelect", DormBedSelfSelectDto.class)
+                .getAnnotation(PreAuthorize.class);
+
+        assertNull(listPermission);
+        assertNull(choosePermission);
+    }
+
+    @Test
+    void dormManagerEndpointsKeepOperationPermissions() throws NoSuchMethodException {
+        PreAuthorize selfConfigPermission = DormBedController.class
+                .getDeclaredMethod("openSelfSelect", DormBedOpenSelfSelectDto.class)
+                .getAnnotation(PreAuthorize.class);
+        PreAuthorize assignPermission = DormBedController.class
+                .getDeclaredMethod("assign", DormBedAssignDto.class)
+                .getAnnotation(PreAuthorize.class);
+
+        assertTrue(selfConfigPermission.value().contains("dorm:bed:self-config"));
+        assertTrue(assignPermission.value().contains("dorm:bed:assign"));
     }
 }

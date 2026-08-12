@@ -169,3 +169,10 @@
 - 前后端、数据库与 Java 枚举之间传递数值 `value`，不传递 `"0"` 等数字字符串，也不使用 `MALE`、`ACTIVE` 等枚举常量名作为业务值。
 - 中文 `label` 和 `listClass` 只用于展示，不参与状态机判断；按钮可用性等业务判断必须使用数值编码。
 - 字典管理写接口完成后会清理后端缓存，前端管理页同时清理对应 Pinia 缓存，业务页下次加载时获取新值。
+
+## 2026-08-12 宿舍操作权限协作约定
+
+- 学生查询可选床位 `GET /dorm/bed/self-select/list`、提交选床 `POST /dorm/bed/self-select/choose` 只要求已登录，不需要菜单权限；后端根据当前登录身份识别学生，前端无需传学生编号代替身份认证。
+- 宿管开放或关闭自选功能使用 `dorm:bed:self-config`。
+- 宿管办理分配、批量分配、退宿和调宿使用 `dorm:bed:assign`。
+- `dorm:bed:self-config` 与 `dorm:bed:assign` 均作为按钮权限挂在“公寓管理”下；项目不提供 `dorm:bed:self-select` 菜单项。

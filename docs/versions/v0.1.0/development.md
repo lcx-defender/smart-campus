@@ -180,3 +180,10 @@ npm run build
 - 2026-08-12 开放 `campus` schema 的 `SCHEMA_DDL_PERMISSIONS` 后已通过 MySQL MCP 执行该脚本：16 条结构及字段类型变更全部成功，初始化 11 个字典类型和 41 个字典项。验收确认目标字段均为无符号数值类型，两个字典索引已建立，重复编码和非法字典项数均为 0。
 - 后端修改后执行 `cd campus && mvn test`；前端修改后执行 `cd campus-web && npm test && npm run build`。
 - 字典业务读取在 Redis 不可用时会回源 MySQL，但完整联调仍建议启动 Redis，以验证缓存清理和刷新流程。
+
+## 2026-08-12 宿舍操作权限实施
+
+- 执行 `sql/v0.1.0/migrations/V20260812_002__complete_dorm_operation_permissions.sql`，在“公寓管理”下幂等新增 `dorm:bed:self-config` 与 `dorm:bed:assign` 两个按钮权限。
+- 脚本执行前必须确认 `perms = 'dorm:building:list'` 且 `menu_type = 'C'` 的父菜单唯一；脚本不创建角色、不写入角色权限关系。
+- 学生自选床位接口不再配置菜单权限，但仍必须登录并通过后端学生身份、自选规则、入住关系和床位状态校验。
+- 宿管角色由管理员在角色管理中创建，并按岗位职责绑定上述按钮权限。

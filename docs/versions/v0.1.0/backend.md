@@ -189,3 +189,10 @@ mvn test
 - 字典值、Java 枚举 `code`、业务字段和接口字段统一使用数值；字典数据 `dict_value` 限制为 `0~255`。
 - Redis 键为 `sys_dict:{dictType}`；读取异常时回源数据库，写入成功后清理相关类型缓存，Redis 故障不阻断业务读取。
 - 数据模型、内置类型和扩展约束见 `docs/versions/v0.1.0/data-dictionary-implementation.md`。
+
+## 2026-08-12 宿舍操作权限补充
+
+- `GET /dorm/bed/self-select/list` 与 `POST /dorm/bed/self-select/choose` 面向当前登录学生开放，不再要求 `dorm:bed:self-select` 菜单权限。
+- 学生自选仍由 `DormBedServiceImpl` 校验当前账号的学生身份、已有入住关系、自选规则和床位并发状态，移除菜单权限不会绕过业务校验。
+- 自选开放与关闭继续要求 `dorm:bed:self-config`；分配、批量分配、退宿和调宿继续要求 `dorm:bed:assign`。
+- 菜单初始化只补充上述两个宿管权限，不创建角色或绑定角色，由管理员在角色管理中自行授权。
