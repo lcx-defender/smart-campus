@@ -89,13 +89,13 @@ public class SpringRedisStackCommandExecutor implements RedisStackCommandExecuto
             vector.addAll(parseSearch(executeBytes("FT.SEARCH", bytes(indexName), bytes(filter + "=>[KNN "
                             + request.vectorTopK() + " @vector $query_vector AS vector_score]"),
                     bytes("PARAMS"), bytes("2"), bytes("query_vector"), vectorBytes(queryVector.values()),
-                    bytes("SORTBY"), bytes("vector_score"), bytes("RETURN"), bytes("8"),
-                    bytes("chunk_id"), bytes("document"), bytes("version"), bytes("content"),
+                    bytes("SORTBY"), bytes("vector_score"), bytes("RETURN"), bytes("9"),
+                    bytes("chunk_id"), bytes("kb"), bytes("document"), bytes("version"), bytes("content"),
                     bytes("page"), bytes("section"), bytes("vector_score"), bytes("status"),
                     bytes("DIALECT"), bytes("2")), true));
             keyword.addAll(parseSearch(execute("FT.SEARCH", indexName,
                     filter + " " + escapeText(request.query()), "LIMIT", "0", String.valueOf(request.keywordTopK()),
-                    "WITHSCORES", "RETURN", "6", "chunk_id", "document", "version", "content", "page", "section"), false));
+                    "WITHSCORES", "RETURN", "7", "chunk_id", "kb", "document", "version", "content", "page", "section"), false));
         }
         return new com.lcx.campus.ai.domain.service.ReciprocalRankFusion(60)
                 .fuse(vector, keyword, request.vectorTopK() + request.keywordTopK());
@@ -156,6 +156,7 @@ public class SpringRedisStackCommandExecutor implements RedisStackCommandExecuto
             }
             if (vector) score = 1.0 - Double.parseDouble(values.getOrDefault("vector_score", "1"));
             result.add(new RetrievalCandidate(values.getOrDefault("chunk_id", asString(list.get(i))),
+                    Long.valueOf(values.get("kb")),
                     Long.valueOf(values.get("document")), Integer.valueOf(values.get("version")),
                     values.get("content"), integer(values.get("page")), values.get("section"), score));
         }

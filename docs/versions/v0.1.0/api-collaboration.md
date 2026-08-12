@@ -16,6 +16,8 @@
 - 上传使用 `multipart/form-data` 的 `file` 字段，只接受 PDF、DOCX、TXT、MD，最大 50MB。上传响应立即返回 `documentId/documentVersionId/versionNo/status/stage/jobStatus`，前端通过详情接口刷新解析和索引状态。
 - 知识问答检索范围不接受客户端传入的当前角色、部门或租户。后端从登录身份构造过滤条件，模型和用户问题都不能改变权限范围；引用信息包含文档、版本、页码/章节和 chunkId。
 - 会话接口位于 `/ai/conversation`，支持创建、本人会话分页、重命名、消息分页和删除。客户端不传 `tenantId/userId`；删除成功表示 MySQL 会话历史已立即物理删除，操作审计仍保留。
+- `POST /ai/conversation/{conversationId}/answer` 返回 `text/event-stream`；事件 `type/messageStatus` 均为 JSON integer，顺序为 started、delta、citation、completed/failed，证据不足返回 refused 且不调用模型。
+- 所有未来业务写工具都需要针对本次参数逐次确认，确认不可复用；首期不暴露任何可执行写工具。
 
 ## 基础约定
 

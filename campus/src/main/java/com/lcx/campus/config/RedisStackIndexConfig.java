@@ -2,6 +2,8 @@ package com.lcx.campus.config;
 
 import com.lcx.campus.ai.application.retrieval.AuthorizedRetrievalService;
 import com.lcx.campus.ai.application.retrieval.HybridRetrievalService;
+import com.lcx.campus.ai.application.KnowledgeAnswerApplicationService;
+import com.lcx.campus.ai.port.ChatModelPort;
 import com.lcx.campus.ai.infrastructure.redis.RedisStackCommandExecutor;
 import com.lcx.campus.ai.infrastructure.redis.RedisStackKnowledgeIndex;
 import com.lcx.campus.ai.infrastructure.redis.SpringRedisStackCommandExecutor;
@@ -36,5 +38,11 @@ public class RedisStackIndexConfig {
                                                                  AiProperties properties) {
         return new AuthorizedRetrievalService(currentUser, index, hybridRetrieval,
                 properties.retrieval().finalTopK());
+    }
+
+    @Bean
+    public KnowledgeAnswerApplicationService knowledgeAnswerApplicationService(AuthorizedRetrievalService retrieval,
+                                                                               ChatModelPort chatModel) {
+        return new KnowledgeAnswerApplicationService(retrieval, chatModel);
     }
 }

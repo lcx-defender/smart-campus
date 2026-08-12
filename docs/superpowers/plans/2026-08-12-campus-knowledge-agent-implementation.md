@@ -244,13 +244,13 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - Create: `campus/src/main/java/com/lcx/campus/ai/domain/model/ToolConfirmationRequest.java`
 - Test: `campus/src/test/java/com/lcx/campus/ai/{infrastructure/llm,application,api}/*Answer*Test.java`
 
-- [ ] **Step 1: 编写失败测试**：正常流、429、超时、断流、取消、低证据和注入；事件顺序为 started → delta → citation → completed/failed；消息数值状态落库。
-- [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=DeepSeekChatModelAdapterTest,KnowledgeAnswerApplicationServiceTest,KnowledgeAnswerControllerTest" test`。
-- [ ] **Step 3: LangChain4j 接入 DeepSeek**：用 `OpenAiStreamingChatModel` 配置 baseUrl/key/model/timeout，Adapter 只暴露自有 Port，日志脱敏。
-- [ ] **Step 4: 固定编排**：鉴权 → PENDING 消息 → 上下文 → 授权检索 → 证据门槛 → Prompt → 流式生成 → 保存答案/引用 → 工作记忆；低证据不调用模型。
-- [ ] **Step 5: SSE 合约**：`POST /ai/conversation/{id}/answer` 返回 `text/event-stream`；所有枚举对接的事件载荷字段在后端声明为 `Integer`，JSON 输出整数；引用不泄漏未授权元数据。
-- [ ] **Step 6: 预留写确认**：确认记录含用户、租户、工具、参数哈希、影响、过期时间且一次性消费；首期工具注册表为空，模型输出无法触发写操作。
-- [ ] **Step 7: 运行绿灯并提交**：运行 Step 2，提交 `feat: 实现 DeepSeek 流式知识问答`。
+- [x] **Step 1: 编写失败测试**：正常流、429、超时、断流、取消、低证据和注入；事件顺序为 started → delta → citation → completed/failed；消息数值状态落库。
+- [x] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=DeepSeekChatModelAdapterTest,KnowledgeAnswerApplicationServiceTest,KnowledgeAnswerControllerTest" test`。
+- [x] **Step 3: LangChain4j 接入 DeepSeek**：用 `OpenAiStreamingChatModel` 配置 baseUrl/key/model/timeout，Adapter 只暴露自有 Port，日志脱敏。
+- [x] **Step 4: 固定编排**：鉴权 → PENDING 消息 → 上下文 → 授权检索 → 证据门槛 → Prompt → 流式生成 → 保存答案/引用 → 工作记忆；低证据不调用模型。
+- [x] **Step 5: SSE 合约**：`POST /ai/conversation/{id}/answer` 返回 `text/event-stream`；所有枚举对接的事件载荷字段在后端声明为 `Integer`，JSON 输出整数；引用不泄漏未授权元数据。
+- [x] **Step 6: 预留写确认**：确认记录含用户、租户、工具、参数哈希、影响、过期时间且一次性消费；首期工具注册表为空，模型输出无法触发写操作。
+- [x] **Step 7: 运行绿灯并提交**：运行 Step 2，提交 `feat: 实现 DeepSeek 流式知识问答`。
 
 ---
 

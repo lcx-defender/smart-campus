@@ -20,6 +20,8 @@
 - 向量与 BM25 结果按 chunkId 使用 RRF 融合，并限制单文档占比；无结果或低于证据门槛时返回空证据，由 Agent 层输出 `INSUFFICIENT_EVIDENCE`，不允许模型编造答案。
 - 完整会话历史保存在 MySQL，所有读写条件强制包含当前 `tenant_id + user_id`；Redis 只缓存最近 N 条工作记忆并设置 TTL，缓存缺失或故障时从 MySQL 重建。
 - 用户删除会话时，消息、引用、反馈和会话在同一 MySQL 事务中物理删除，独立操作审计不删除且不复制消息正文；Redis 清理失败会写入 `ai_memory_cleanup_job` 由多实例 Worker 重试。
+- DeepSeek 通过 LangChain4j `OpenAiStreamingChatModel` 和自有 `ChatModelPort` 接入，固定执行会话归属校验、授权检索、证据门槛、流式生成、引用持久化和工作记忆刷新；证据不足时不调用模型。
+- 首期写工具注册表为空。未来每次写工具调用都必须消费一条绑定租户、用户、工具名和参数哈希且未过期的 `ai_tool_confirmation`，条件更新保证只能消费一次。
 
 ## 项目定位
 

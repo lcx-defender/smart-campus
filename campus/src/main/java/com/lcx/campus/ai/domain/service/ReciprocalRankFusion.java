@@ -23,7 +23,7 @@ public class ReciprocalRankFusion {
         accumulate(keywordResults, scores, candidates);
         double maximumScore = 2.0 / (rankConstant + 1);
         return candidates.values().stream()
-                .map(candidate -> new RetrievalCandidate(candidate.chunkId(), candidate.documentId(),
+                .map(candidate -> new RetrievalCandidate(candidate.chunkId(), candidate.knowledgeBaseId(), candidate.documentId(),
                         candidate.versionNo(), candidate.content(), candidate.pageNumber(), candidate.sectionPath(),
                         scores.get(candidate.chunkId()) / maximumScore))
                 .sorted((left, right) -> {

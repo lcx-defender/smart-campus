@@ -31,4 +31,11 @@ public class ConversationContextService {
         catch (RuntimeException ignored) { /* 不影响 MySQL 事实历史读取 */ }
         return rebuilt;
     }
+
+    public void refresh(Long tenantId, Long userId, Long conversationId) {
+        List<ChatTurn> rebuilt = store.recentMessages(tenantId, userId, conversationId, recentMessageCount).stream()
+                .map(message -> new ChatTurn(message.roleCode(), message.content())).toList();
+        try { memory.replace(tenantId, userId, conversationId, rebuilt, ttl); }
+        catch (RuntimeException ignored) { /* MySQL 仍是事实源 */ }
+    }
 }
