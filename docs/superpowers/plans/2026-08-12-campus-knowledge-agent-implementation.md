@@ -170,11 +170,11 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - Test: `campus/src/test/java/com/lcx/campus/ai/application/ingestion/KnowledgeChunkerTest.java`
 - Test data: `campus/src/test/resources/ai/documents/*`
 
-- [ ] **Step 1: 编写失败测试**：PDF 保留页码，DOCX/Markdown 保留标题路径，TXT 保留行区间；优先标题/段落切分；超长段落滑窗；扫描 PDF 被识别。
-- [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=KnowledgeDocumentParserTest,KnowledgeChunkerTest" test`。
-- [ ] **Step 3: 实现解析器**：PDFBox 按页，POI 按 Heading，Markdown 按标题，TXT 只接受可靠 UTF-8；规范化文本但保留条款编号。
-- [ ] **Step 4: 确定性切块**：chunkId 使用 tenant/document/version/ordinal/normalizedText 的 SHA-256，保留页码、标题路径、字符区间。
-- [ ] **Step 5: 运行绿灯并提交**：重复输入应得到相同 chunkId；提交 `feat: 实现知识文档解析与结构化切块`。
+- [x] **Step 1: 编写失败测试**：PDF 保留页码，DOCX/Markdown 保留标题路径，TXT 保留行区间；优先标题/段落切分；超长段落滑窗；扫描 PDF 被识别。
+- [x] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=KnowledgeDocumentParserTest,KnowledgeChunkerTest" test`。
+- [x] **Step 3: 实现解析器**：PDFBox 按页，POI 按 Heading，Markdown 按标题，TXT 只接受可靠 UTF-8；规范化文本但保留条款编号。
+- [x] **Step 4: 确定性切块**：chunkId 使用 tenant/document/version/ordinal/normalizedText 的 SHA-256，保留页码、标题路径、字符区间。
+- [x] **Step 5: 运行绿灯并提交**：重复输入应得到相同 chunkId；提交 `feat: 实现知识文档解析与结构化切块`。
 
 ---
 

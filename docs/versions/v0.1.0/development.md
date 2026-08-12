@@ -20,6 +20,8 @@ OLLAMA_EMBEDDING_MODEL=qwen3-embedding:4b
 
 摄取调度默认每 2 秒轮询一次，可通过 `campus.ai.ingestion.poll-interval` 覆盖。只有存在 `IngestionPipelinePort` 实现时才装配 Worker；每个实例使用独立 owner，长阶段必须调用租约续期服务，续期失败立即停止发布。
 
+PDFBox 首次运行可能扫描系统字体并建立本地缓存；生产容器应使用可写且持久的字体缓存目录或在镜像构建阶段预热，避免首个 PDF 任务承担缓存初始化耗时。解析器测试命令为 `mvn -f campus/pom.xml "-Dtest=KnowledgeDocumentParserTest,KnowledgeChunkerTest" test`。
+
 知识库管理开发验证至少运行：
 
 ```text
