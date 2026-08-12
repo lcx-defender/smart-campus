@@ -16,7 +16,7 @@ OLLAMA_EMBEDDING_MODEL=qwen3-embedding:4b
 
 状态枚举及所有后端枚举对接字段统一为 `Integer`；前端使用经 `Number.isInteger` 校验的整数 number，不兼容数字字符串或枚举名称。
 
-现有 `v0.1.0` 数据库应按顺序执行 `sql/v0.1.0/migrations/V20260813_003__create_ai_knowledge_agent_tables.sql`。脚本新增 14 张 AI 事实表，不修改 `sys_operate_log`，不创建数据库外键。执行前应备份数据库；回滚采用备份恢复或在确认无业务数据后按反向依赖顺序删除新表。
+现有 `v0.1.0` 数据库应依次执行 `V20260813_003__create_ai_knowledge_agent_tables.sql` 与 `V20260813_004__add_ai_ingestion_job_generation.sql`。前者新增 14 张 AI 事实表，后者增加任务重试代次；均不修改 `sys_operate_log`，也不创建数据库外键。执行前应备份数据库。
 
 知识库管理开发验证至少运行：
 

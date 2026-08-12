@@ -15,6 +15,8 @@ class AiSchemaMigrationContractTest {
 
     private static final String MIGRATION_RELATIVE_PATH =
             "sql/v0.1.0/migrations/V20260813_003__create_ai_knowledge_agent_tables.sql";
+    private static final String JOB_GENERATION_MIGRATION_RELATIVE_PATH =
+            "sql/v0.1.0/migrations/V20260813_004__add_ai_ingestion_job_generation.sql";
 
     @Test
     void migrationCreatesAllKnowledgeConversationAndEvaluationFacts() throws IOException {
@@ -48,6 +50,16 @@ class AiSchemaMigrationContractTest {
         assertFalse(sql.contains("references `sys_operate_log`"));
         assertFalse(sql.contains("alter table `sys_operate_log`"));
         assertTrue(sql.contains("会话删除由应用服务按 tenant_id、user_id 和 conversation_id 在同一事务中物理删除"));
+    }
+
+    @Test
+    void retryMigrationAddsGenerationToIdempotencyKey() throws IOException {
+        String sql = Files.readString(findProjectRoot().resolve(JOB_GENERATION_MIGRATION_RELATIVE_PATH))
+                .toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+
+        assertTrue(sql.contains("add column `job_generation` int unsigned not null default 1"));
+        assertTrue(sql.contains("`content_hash`, `job_generation`)"));
+        assertFalse(sql.contains("foreign key"));
     }
 
     private String normalizedSql() throws IOException {

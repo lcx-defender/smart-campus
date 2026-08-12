@@ -9,6 +9,8 @@
 - 新增 `V20260813_003__create_ai_knowledge_agent_tables.sql`，包含知识、摄取、会话、引用、反馈和评估共 14 张事实表。AI 表不使用数据库外键，会话删除由应用服务事务显式完成，独立操作审计不受影响。
 - 新增 `/ai/knowledge-base` 知识库管理接口。应用层通过 Port 获取当前登录用户的 `tenantId/userId/identityId`，客户端不能提交授权身份上下文。
 - 知识库可见范围支持全校、角色和部门三级。角色归属通过 `sys_identity_role.tenant_id` 校验；部门归属沿 `sys_dept.parent_id` 追溯至当前学校根节点；主记录和范围关系在同一事务内写入。
+- 知识文档支持 PDF、DOCX、TXT、Markdown，扩展名、MIME 与 PDF/DOCX 文件签名联合校验，单文件上限 50MB。对象存储 Key 由后端按租户/知识库/文档/版本生成，数据库只记录 Key、SHA-256 和文件元数据。
+- 文档上传立即创建整数状态的文档版本和持久化摄取任务；更新内容创建新版本，不提前替换已发布版本。`V20260813_004__add_ai_ingestion_job_generation.sql` 支持失败任务按代次重试。
 
 ## 项目定位
 

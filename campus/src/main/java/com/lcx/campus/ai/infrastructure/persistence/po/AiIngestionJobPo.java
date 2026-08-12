@@ -18,6 +18,7 @@ public class AiIngestionJobPo {
     private Long documentVersionId;
     private Integer versionNo;
     private String contentHash;
+    private Integer jobGeneration;
     private Integer status;
     private Integer stage;
     private Integer attemptCount;

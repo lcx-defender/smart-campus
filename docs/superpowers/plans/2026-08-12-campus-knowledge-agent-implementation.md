@@ -133,12 +133,12 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - Create: `campus/src/main/java/com/lcx/campus/ai/infrastructure/storage/ExistingStorageKnowledgeFileAdapter.java`
 - Test: `campus/src/test/java/com/lcx/campus/ai/{api,application}/KnowledgeDocument*Test.java`
 
-- [ ] **Step 1: 编写失败测试**：仅接受 PDF/DOCX/TXT/MD；扩展名与 MIME 双检；50MB 上限；上传产生 `UPLOADED(0)` 和 `PENDING(0)`；更新生成新版本且旧版本在新版本发布前保持 ACTIVE。
-- [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=KnowledgeDocumentControllerTest,KnowledgeDocumentApplicationServiceTest" test`。
-- [ ] **Step 3: 实现管理接口**：分页、上传、更新内容、启停、删除、重试、解析/索引状态；所有枚举对接字段在请求 DTO 和响应 VO 中均声明为 `Integer`，上传立即返回文档、版本和整数状态。
-- [ ] **Step 4: 接入对象存储**：Key 包含 tenant/kb/document/version；数据库只存 Key、哈希、大小、MIME、原名；数据库失败补偿删除对象。
-- [ ] **Step 5: 实现状态机**：禁用立即从检索排除；删除先置 `DELETING(8)`，清理对象和索引后物理删除。
-- [ ] **Step 6: 运行绿灯并提交**：运行 Step 2，提交 `feat: 实现知识文档上传与版本状态机`。
+- [x] **Step 1: 编写失败测试**：仅接受 PDF/DOCX/TXT/MD；扩展名与 MIME 双检；50MB 上限；上传产生 `UPLOADED(0)` 和 `PENDING(0)`；更新生成新版本且旧版本在新版本发布前保持 ACTIVE。
+- [x] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=KnowledgeDocumentControllerTest,KnowledgeDocumentApplicationServiceTest" test`。
+- [x] **Step 3: 实现管理接口**：分页、上传、更新内容、启停、删除、重试、解析/索引状态；所有枚举对接字段在请求 DTO 和响应 VO 中均声明为 `Integer`，上传立即返回文档、版本和整数状态。
+- [x] **Step 4: 接入对象存储**：Key 包含 tenant/kb/document/version；数据库只存 Key、哈希、大小、MIME、原名；数据库失败补偿删除对象。
+- [x] **Step 5: 实现状态机**：禁用立即从检索排除；删除先置 `DELETING(8)`，清理对象和索引后物理删除。
+- [x] **Step 6: 运行绿灯并提交**：运行 Step 2，提交 `feat: 实现知识文档上传与版本状态机`。
 
 ---
 

@@ -12,6 +12,8 @@
 - 知识库管理接口统一位于 `/ai/knowledge-base`：`POST /page`、`GET /{knowledgeBaseId}`、`POST /`、`PUT /{knowledgeBaseId}`、`PUT /{knowledgeBaseId}/status`、`DELETE /{knowledgeBaseId}`。
 - 权限依次为 `ai:knowledge:list/query/add/edit/remove`。前端可提交知识库配置中的 `roleIds`、`departmentIds`，但后端会验证其属于当前租户；前端不得提交 `tenantId`、当前用户角色或当前用户部门。
 - `status` 与 `isSchoolWide` 必须是 JSON integer；数字字符串和小数会在反序列化阶段被拒绝。`isSchoolWide = 1` 时后端清空角色、部门范围，避免产生歧义配置。
+- 文档接口位于 `/ai/knowledge-base/{knowledgeBaseId}/document`，支持分页、详情、上传、更新内容、启停、重试和删除；状态请求及响应中的 `status/stage/jobStatus` 均为 JSON integer。
+- 上传使用 `multipart/form-data` 的 `file` 字段，只接受 PDF、DOCX、TXT、MD，最大 50MB。上传响应立即返回 `documentId/documentVersionId/versionNo/status/stage/jobStatus`，前端通过详情接口刷新解析和索引状态。
 
 ## 基础约定
 
