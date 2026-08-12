@@ -29,8 +29,6 @@ public interface IDictTypeService extends IService<DictType> {
 
     List<DictType> options();
 
-    boolean addDictType(DictType dictType);
-
     void refreshCache();
 
     void loadingDictCache();

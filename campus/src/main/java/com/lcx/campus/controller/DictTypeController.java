@@ -1,23 +1,25 @@
 package com.lcx.campus.controller;
 
-import com.lcx.campus.domain.po.DictType;
+import com.lcx.campus.annotation.Log;
+import com.lcx.campus.domain.dto.DictTypeSaveDto;
 import com.lcx.campus.domain.query.DictTypeQuery;
 import com.lcx.campus.domain.vo.Result;
+import com.lcx.campus.enums.BusinessType;
 import com.lcx.campus.service.IDictTypeService;
 import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 字典类型管理控制器。
- *
- * @author 刘传星
- * @since 2025-03-04
  */
 @RestController
 @RequestMapping("/dict-type")
@@ -26,52 +28,53 @@ public class DictTypeController {
     @Resource
     private IDictTypeService dictTypeService;
 
-    /**
-     * 分页查询字典类型。
-     *
-     * @param dictType 查询条件
-     * @return 分页结果
-     */
-    @GetMapping("/pageList")
-    @PreAuthorize("hasAnyAuthority('system:dict:list')")
+    @PostMapping("/pageList")
+    @PreAuthorize("hasAuthority('system:dict:list')")
     public Result pageList(@RequestBody DictTypeQuery query) {
         return Result.success("字典类型分页查询成功", dictTypeService.pageList(query));
     }
 
-    /**
-     * 查询字典类型详情。
-     *
-     * @param dictId 字典类型 ID
-     * @return 字典类型详情
-     */
-    @GetMapping("/getDictType/{dictId}")
-    @PreAuthorize("hasAnyAuthority('system:dict:query')")
-    public Result getDictType(@PathVariable Long dictId) {
-        return Result.success("字典类型详情查询成功", dictTypeService.getById(dictId));
+    @GetMapping("/{dictId}")
+    @PreAuthorize("hasAuthority('system:dict:query')")
+    public Result getInfo(@PathVariable Long dictId) {
+        return Result.success("字典类型详情查询成功", dictTypeService.getInfo(dictId));
     }
 
-    /**
-     * 新增字典类型。
-     *
-     * @param dictType 字典类型信息
-     * @return 新增结果
-     */
-    @PostMapping("/addDictType")
-    @PreAuthorize("hasAnyAuthority('system:dict:add')")
-    public Result addDictType(@RequestBody DictType dictType) {
-        dictTypeService.addDictType(dictType);
-        return Result.success("添加成功", null);
+    @GetMapping("/options")
+    @PreAuthorize("hasAuthority('system:dict:list')")
+    public Result options() {
+        return Result.success("字典类型选项查询成功", dictTypeService.options());
     }
 
-    /**
-     * 刷新字典缓存。
-     *
-     * @return 刷新结果
-     */
-    @PostMapping("/refreshCache")
-    @PreAuthorize("hasAnyAuthority('system:dict:remove')")
+    @PostMapping
+    @PreAuthorize("hasAuthority('system:dict:add')")
+    @Log(title = "字典类型新增", businessType = BusinessType.INSERT)
+    public Result add(@Valid @RequestBody DictTypeSaveDto dto) {
+        dictTypeService.add(dto);
+        return Result.success("字典类型新增成功");
+    }
+
+    @PutMapping
+    @PreAuthorize("hasAuthority('system:dict:edit')")
+    @Log(title = "字典类型修改", businessType = BusinessType.UPDATE)
+    public Result update(@Valid @RequestBody DictTypeSaveDto dto) {
+        dictTypeService.update(dto);
+        return Result.success("字典类型修改成功");
+    }
+
+    @DeleteMapping("/{dictIds}")
+    @PreAuthorize("hasAuthority('system:dict:remove')")
+    @Log(title = "字典类型删除", businessType = BusinessType.DELETE)
+    public Result delete(@PathVariable Long[] dictIds) {
+        dictTypeService.delete(dictIds);
+        return Result.success("字典类型删除成功");
+    }
+
+    @PostMapping("/refresh-cache")
+    @PreAuthorize("hasAuthority('system:dict:remove')")
+    @Log(title = "字典缓存刷新", businessType = BusinessType.UPDATE)
     public Result refreshCache() {
         dictTypeService.refreshCache();
-        return Result.success("刷新缓存成功");
+        return Result.success("字典缓存刷新成功");
     }
 }

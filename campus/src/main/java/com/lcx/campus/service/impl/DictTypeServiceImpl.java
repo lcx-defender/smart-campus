@@ -116,17 +116,6 @@ public class DictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> i
     }
 
     @Override
-    public boolean addDictType(DictType dictType) {
-        DictTypeSaveDto dto = new DictTypeSaveDto();
-        dto.setDictName(dictType.getDictName());
-        dto.setDictType(dictType.getDictType());
-        dto.setStatus(dictType.getStatus() == null ? DictStatus.NORMAL.getCode() : dictType.getStatus());
-        dto.setRemark(dictType.getRemark());
-        add(dto);
-        return true;
-    }
-
-    @Override
     public void refreshCache() {
         List<String> codes = list().stream().map(DictType::getDictType).toList();
         dictCacheService.evictAll(codes);

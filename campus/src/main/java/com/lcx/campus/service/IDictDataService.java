@@ -29,20 +29,10 @@ public interface IDictDataService extends IService<DictData> {
      */
     List<DictOptionVo> getEnabledOptions(String dictType);
 
-    /**
-     * 兼容现有控制器，任务 6 切换 REST 契约后移除。
-     */
-    List<DictOptionVo> dictType(String dictType);
-
     void add(DictDataSaveDto dto);
 
     void update(DictDataSaveDto dto);
 
     void delete(Long[] dictCodes);
 
-    boolean add(DictData dictData);
-
-    boolean updateDict(DictData dictData);
-
-    boolean deleteDictDataByIds(Long[] dictCodes);
 }

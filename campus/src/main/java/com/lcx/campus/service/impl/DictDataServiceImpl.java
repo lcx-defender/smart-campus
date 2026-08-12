@@ -71,11 +71,6 @@ public class DictDataServiceImpl extends ServiceImpl<DictDataMapper, DictData> i
     }
 
     @Override
-    public List<DictOptionVo> dictType(String dictType) {
-        return getEnabledOptions(dictType);
-    }
-
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void add(DictDataSaveDto dto) {
         validateType(dto.getDictType());
@@ -116,24 +111,6 @@ public class DictDataServiceImpl extends ServiceImpl<DictDataMapper, DictData> i
         dictCacheService.evictAll(types);
     }
 
-    @Override
-    public boolean add(DictData dictData) {
-        add(toDto(dictData));
-        return true;
-    }
-
-    @Override
-    public boolean updateDict(DictData dictData) {
-        update(toDto(dictData));
-        return true;
-    }
-
-    @Override
-    public boolean deleteDictDataByIds(Long[] dictCodes) {
-        delete(dictCodes);
-        return true;
-    }
-
     private void validateType(String dictType) {
         if (dictTypeMapper.selectByDictType(dictType) == null) {
             throw new DataNotFoundException("字典类型不存在");
@@ -167,20 +144,6 @@ public class DictDataServiceImpl extends ServiceImpl<DictDataMapper, DictData> i
         entity.setIsDefault(dto.getIsDefault());
         entity.setDictStatus(dto.getDictStatus());
         entity.setRemark(dto.getRemark());
-    }
-
-    private DictDataSaveDto toDto(DictData data) {
-        DictDataSaveDto dto = new DictDataSaveDto();
-        dto.setDictCode(data.getDictCode());
-        dto.setDictSort(data.getDictSort() == null ? 0 : data.getDictSort());
-        dto.setDictLabel(data.getDictLabel());
-        dto.setDictValue(data.getDictValue());
-        dto.setDictType(data.getDictType());
-        dto.setListClass(data.getListClass());
-        dto.setIsDefault(data.getIsDefault() == null ? 0 : data.getIsDefault());
-        dto.setDictStatus(data.getDictStatus() == null ? 1 : data.getDictStatus());
-        dto.setRemark(data.getRemark());
-        return dto;
     }
 
     private String currentUsername() {
