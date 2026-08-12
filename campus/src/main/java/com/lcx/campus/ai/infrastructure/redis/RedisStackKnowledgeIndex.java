@@ -6,16 +6,23 @@ import com.lcx.campus.ai.domain.model.IndexNamespace;
 import com.lcx.campus.ai.domain.model.IndexValidation;
 import com.lcx.campus.ai.domain.model.RetrievalCandidate;
 import com.lcx.campus.ai.port.KnowledgeIndexPort;
+import com.lcx.campus.ai.port.EmbeddingPort;
 
 import java.util.List;
 
 public class RedisStackKnowledgeIndex implements KnowledgeIndexPort {
     private final RedisStackCommandExecutor executor;
     private final int dimension;
+    private final EmbeddingPort embedding;
 
     public RedisStackKnowledgeIndex(RedisStackCommandExecutor executor, int dimension) {
+        this(executor, dimension, null);
+    }
+
+    public RedisStackKnowledgeIndex(RedisStackCommandExecutor executor, int dimension, EmbeddingPort embedding) {
         this.executor = executor;
         this.dimension = dimension;
+        this.embedding = embedding;
     }
 
     @Override
@@ -45,7 +52,10 @@ public class RedisStackKnowledgeIndex implements KnowledgeIndexPort {
 
     @Override
     public List<RetrievalCandidate> search(AuthorizedSearchRequest request) {
-        return executor.search(request);
+        if (embedding == null) {
+            throw new IllegalStateException("未配置查询向量模型");
+        }
+        return executor.search(request, embedding.embedAll(List.of(request.query())).get(0));
     }
 
     @Override

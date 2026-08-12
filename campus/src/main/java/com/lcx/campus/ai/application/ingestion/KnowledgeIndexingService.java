@@ -21,13 +21,13 @@ public class KnowledgeIndexingService {
     }
 
     public IndexValidation stageAndActivate(IndexNamespace namespace, List<KnowledgeChunk> chunks,
-                                            List<Long> roleIds, List<Long> departmentIds) {
+                                            Integer isSchoolWide, List<Long> roleIds, List<Long> departmentIds) {
         List<FloatVector> vectors = embedding.embedAll(chunks.stream().map(KnowledgeChunk::content).toList());
         List<IndexChunk> indexChunks = new ArrayList<>();
         for (int i = 0; i < chunks.size(); i++) {
             KnowledgeChunk chunk = chunks.get(i);
             indexChunks.add(new IndexChunk(chunk.chunkId(), chunk.content(), vectors.get(i), chunk.pageNumber(),
-                    chunk.sectionPath(), roleIds, departmentIds));
+                    chunk.sectionPath(), isSchoolWide, roleIds, departmentIds));
         }
         index.stage(namespace, indexChunks);
         IndexValidation validation = index.validate(namespace, chunks.size());

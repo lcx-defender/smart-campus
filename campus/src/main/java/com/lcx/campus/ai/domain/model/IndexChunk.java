@@ -8,6 +8,7 @@ public record IndexChunk(
         FloatVector vector,
         Integer pageNumber,
         String sectionPath,
+        Integer isSchoolWide,
         List<Long> roleIds,
         List<Long> deptIds) {
 

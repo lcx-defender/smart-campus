@@ -205,12 +205,12 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - Create: `campus/src/main/java/com/lcx/campus/ai/domain/service/{ReciprocalRankFusion,EvidenceGate}.java`
 - Test: `campus/src/test/java/com/lcx/campus/ai/{application/retrieval,domain/service}/*Test.java`
 
-- [ ] **Step 1: 编写失败测试**：校级、教师、学生、宿管部门、其他租户数据隔离；Prompt 注入不改变过滤；固定排名的 RRF 结果确定；低分拒答。
-- [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=AuthorizedRetrievalServiceTest,ReciprocalRankFusionTest,EvidenceGateTest" test`。
-- [ ] **Step 3: 强制过滤**：当前身份 → 后端授权范围 → 不可变搜索请求 → Redis；查询同时约束 tenant、ACTIVE 版本和三级范围。
-- [ ] **Step 4: 混合排序**：向量与 BM25 各取 TopK，按 chunkId 去重，以 `1/(60+rank)` 做 RRF，再做文档多样性限制。
-- [ ] **Step 5: 证据与引用**：无命中、低分或无法消解冲突时返回 `INSUFFICIENT_EVIDENCE`；命中保留文档、版本、页码/章节和 chunkId。
-- [ ] **Step 6: 运行绿灯并提交**：运行 Step 2，提交 `feat: 实现授权混合检索与证据门槛`。
+- [x] **Step 1: 编写失败测试**：校级、教师、学生、宿管部门、其他租户数据隔离；Prompt 注入不改变过滤；固定排名的 RRF 结果确定；低分拒答。
+- [x] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=AuthorizedRetrievalServiceTest,ReciprocalRankFusionTest,EvidenceGateTest" test`。
+- [x] **Step 3: 强制过滤**：当前身份 → 后端授权范围 → 不可变搜索请求 → Redis；查询同时约束 tenant、ACTIVE 版本和三级范围。
+- [x] **Step 4: 混合排序**：向量与 BM25 各取 TopK，按 chunkId 去重，以 `1/(60+rank)` 做 RRF，再做文档多样性限制。
+- [x] **Step 5: 证据与引用**：无命中、低分或无法消解冲突时返回 `INSUFFICIENT_EVIDENCE`；命中保留文档、版本、页码/章节和 chunkId。
+- [x] **Step 6: 运行绿灯并提交**：运行 Step 2，提交 `feat: 实现授权混合检索与证据门槛`。
 
 ---
 

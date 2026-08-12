@@ -14,6 +14,7 @@
 - `status` 与 `isSchoolWide` 必须是 JSON integer；数字字符串和小数会在反序列化阶段被拒绝。`isSchoolWide = 1` 时后端清空角色、部门范围，避免产生歧义配置。
 - 文档接口位于 `/ai/knowledge-base/{knowledgeBaseId}/document`，支持分页、详情、上传、更新内容、启停、重试和删除；状态请求及响应中的 `status/stage/jobStatus` 均为 JSON integer。
 - 上传使用 `multipart/form-data` 的 `file` 字段，只接受 PDF、DOCX、TXT、MD，最大 50MB。上传响应立即返回 `documentId/documentVersionId/versionNo/status/stage/jobStatus`，前端通过详情接口刷新解析和索引状态。
+- 知识问答检索范围不接受客户端传入的当前角色、部门或租户。后端从登录身份构造过滤条件，模型和用户问题都不能改变权限范围；引用信息包含文档、版本、页码/章节和 chunkId。
 
 ## 基础约定
 

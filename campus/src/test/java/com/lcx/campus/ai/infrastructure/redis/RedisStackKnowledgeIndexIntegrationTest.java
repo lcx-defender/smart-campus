@@ -22,7 +22,7 @@ class RedisStackKnowledgeIndexIntegrationTest {
         RedisStackKnowledgeIndex index = new RedisStackKnowledgeIndex(executor, 3);
         IndexNamespace namespace = new IndexNamespace(11L, 5L, 20L, 2);
         index.stage(namespace, List.of(new IndexChunk("c1", "校规", new FloatVector(new float[]{1, 2, 3}),
-                1, "第一章", List.of(7L), List.of(21L))));
+                1, "第一章", 0, List.of(7L), List.of(21L))));
 
         assertTrue(index.validate(namespace, 1).valid());
         index.activate(namespace);

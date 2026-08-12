@@ -16,6 +16,8 @@
 - 切块优先保留解析段落边界，超长段落使用固定重叠窗口；`chunkId` 由租户、文档、版本、序号和规范化正文生成 SHA-256，相同输入可重复得到同一结果。
 - Embedding 已通过 LangChain4j `OllamaEmbeddingModel` 接入本地千问向量模型，批量结果会校验数量与维度。Redis Stack 使用原生 `FT.CREATE` 构建 HASH + BM25 + HNSW 索引，物理索引名包含租户、知识库、文档、版本和向量维度。
 - 索引发布遵循 stage、块数校验、ACTIVE 指针切换；校验失败不切换旧 ACTIVE。索引字段包含租户、知识库、文档、版本、整数状态、角色、部门、正文、向量和页码/章节定位。
+- 检索请求只能由后端当前身份构造，Redis 查询强制包含 `tenant + knowledgeBase + ACTIVE + (schoolWide OR role OR department)`；用户问题与 Prompt 不参与授权条件生成。
+- 向量与 BM25 结果按 chunkId 使用 RRF 融合，并限制单文档占比；无结果或低于证据门槛时返回空证据，由 Agent 层输出 `INSUFFICIENT_EVIDENCE`，不允许模型编造答案。
 
 ## 项目定位
 
