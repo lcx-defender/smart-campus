@@ -2,7 +2,7 @@
 
 ## 校园知识库 Agent 重构基线
 
-- 新增 LangChain4j `1.18.1` 的核心、OpenAI-compatible 与 Ollama 模块；旧 Spring AI 在迁移期间暂时保留，最终切换后移除。
+- 使用 LangChain4j `1.18.1` 的核心、OpenAI-compatible 与 Ollama 模块；旧 Spring AI、本地会话 JSON 和本地向量实现已经移除。
 - 新增 `campus.ai` 类型安全配置。DeepSeek API Key 必须通过 `DEEPSEEK_API_KEY` 环境变量提供，仓库不保存真实密钥。
 - 新增知识库、文档摄取、任务、会话和消息状态枚举。所有枚举显式使用 `Integer code`，非法 code 通过 `fromCode(Integer)` 拒绝。
 - 与枚举对接的 Controller 入参、Command、Query、DTO、VO、PO 和事件字段统一使用 `Integer`，领域边界显式转换为枚举。
@@ -37,7 +37,8 @@
 - Redis：`spring-boot-starter-data-redis`
 - MyBatis-Plus + MyBatis XML Mapper
 - MySQL + Druid
-- Spring AI：OpenAI 兼容接口、Ollama、PDF 文档读取
+- LangChain4j：DeepSeek OpenAI-compatible 流式模型与 Ollama Embedding
+- PDFBox + Apache POI：PDF、DOCX 文档解析
 - x-file-storage + Aliyun OSS
 - Lombok、Hutool、Fastjson2、EasyExcel
 
@@ -104,9 +105,10 @@
 | `LoginInfoController` | `/login-info` | 登录日志分页、删除、清空。 |
 | `OperateLogController` | `/operate-log` | 操作日志分页、删除、清空。 |
 | `UserOnlineController` | `/user-online` | 在线用户查询、强制下线。 |
-| `ChatController` | `/ai-chat` | AI 聊天。 |
-| `CustomerServiceController` | `/ai-chat` | AI 客服和知识文件上传。 |
-| `ChatHistoryController` | `/ai/history` | AI 历史会话。 |
+| `KnowledgeBaseController` | `/ai/knowledge-base` | 知识库及三级可见范围管理。 |
+| `KnowledgeDocumentController` | `/ai/knowledge-document` | 文档上传、更新、状态和任务管理。 |
+| `AiConversationController` | `/ai/conversations` | 当前用户的多会话与消息历史。 |
+| `KnowledgeAnswerController` | `/ai/knowledge/answer` | 授权检索与 SSE 流式问答。 |
 
 ## 宿舍床位模块
 
@@ -149,14 +151,7 @@
 
 ## AI 能力
 
-后端引入 Spring AI，配置中包含：
-
-- OpenAI 兼容接口：默认模型配置为 `qwen-max-latest`。
-- Embedding：默认模型配置为 `text-embedding-v3`，维度 `1024`。
-- Ollama：默认地址 `http://localhost:11434`，默认聊天模型 `deepseek-r1:1.5b`。
-- PDF 文档读取依赖，用于知识材料读取或向量化场景。
-
-相关目录包括 `model/`、`repository/`、`tools/`、`controller/ChatController.java`、`controller/CustomerServiceController.java`。
+校园知识库 Agent 使用 DeepSeek API 生成答案、Ollama 千问模型生成向量、Redis Stack 执行授权向量与 BM25 混合检索。完整架构、状态编码、会话删除、索引恢复、监控和故障策略见 [校园知识库 Agent 实施说明](./knowledge-agent.md)。
 
 ## 测试
 

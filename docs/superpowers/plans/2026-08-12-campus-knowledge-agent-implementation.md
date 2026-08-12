@@ -329,11 +329,11 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 
 - [ ] **Step 1: 编写失败测试**：生产源码/classpath 不含 Spring AI、内存记忆、SimpleVectorStore、三个本地 JSON 名称；新 Adapter Bean 可启动。
 - [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=LegacyAiRemovalTest" test`。
-- [ ] **Step 3: 切换**：确认前端只调用新 `/ai/**` 后删除旧 Controller/Repository/Config 和 Spring AI 依赖，保留新解析器需要的 PDFBox/POI。
-- [ ] **Step 4: 同步中文文档**：说明架构、配置、全部状态数值表、权限、索引重建、任务恢复、会话删除/审计保留、SSE、监控和故障处理。
-- [ ] **Step 5: 完整后端验证**：`mvn -f campus/pom.xml test`；`mvn -f campus/pom.xml package -DskipTests`；旧实现 `rg` 扫描无匹配。
-- [ ] **Step 6: 完整前端验证**：在 `campus-web` 运行 `npm.cmd test -- --run` 和 `npm.cmd run build`。
-- [ ] **Step 7: 最终枚举门禁**：运行 `AiStatusEnumContractTest` 和 `AiEnumFieldContractTest`；`rg -n "private final (int|String) code|\.ordinal\(\)" campus/src/main/java/com/lcx/campus/ai campus/src/main/java/com/lcx/campus/enums` 无违规匹配；前端测试证明数字字符串、枚举名称和小数均被拒绝。
+- [x] **Step 3: 切换**：确认前端只调用新 `/ai/**` 后删除旧 Controller/Repository/Config 和 Spring AI 依赖，保留新解析器需要的 PDFBox/POI。
+- [x] **Step 4: 同步中文文档**：说明架构、配置、全部状态数值表、权限、索引重建、任务恢复、会话删除/审计保留、SSE、监控和故障处理。
+- [x] **Step 5: 完整后端验证**：`mvn -f campus/pom.xml test`；`mvn -f campus/pom.xml package -DskipTests`；旧实现 `rg` 扫描无匹配。
+- [x] **Step 6: 完整前端验证**：在 `campus-web` 运行 `npm.cmd test -- --run` 和 `npm.cmd run build`。
+- [x] **Step 7: 最终枚举门禁**：运行 `AiStatusEnumContractTest` 和 `AiEnumFieldContractTest`；`rg -n "private final (int|String) code|\.ordinal\(\)" campus/src/main/java/com/lcx/campus/ai campus/src/main/java/com/lcx/campus/enums` 无违规匹配；前端测试证明数字字符串、枚举名称和小数均被拒绝。
 - [ ] **Step 8: 安全验收**：运行 Schema、越权、会话删除和 Redis 蓝绿集成测试，确认跨租户/角色/部门不可见、会话物理删除、审计保留、切换无空窗。
 - [ ] **Step 9: 提交**：`refactor: 完成校园知识库 Agent 生产化切换`。
 

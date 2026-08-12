@@ -19,7 +19,7 @@
 
 前端通过 Axios 请求封装访问后端接口。开发环境下，前端 Vite 代理将 `/dev-api` 转发到后端 `http://localhost:8088`，生产环境通过 `/prod-api` 转发到部署后的后端地址。
 
-后端以 Spring Boot 为入口，使用 Spring Security + JWT 完成认证授权，使用 Redis 保存登录态和在线用户信息，使用 MyBatis-Plus 与 XML Mapper 访问 MySQL，使用 Druid 管理数据库连接池。文件上传通过 x-file-storage 接入本地或阿里云 OSS。AI 对话能力通过 Spring AI 接入 OpenAI 兼容接口和 Ollama。
+后端以 Spring Boot 为入口，使用 Spring Security + JWT 完成认证授权，使用 Redis 保存登录态和在线用户信息，使用 MyBatis-Plus 与 XML Mapper 访问 MySQL，使用 Druid 管理数据库连接池。文件上传通过 x-file-storage 接入本地或阿里云 OSS。校园知识库 Agent 通过 LangChain4j 接入 DeepSeek API 与 Ollama，并使用 Redis Stack 执行权限过滤后的混合检索。
 
 ## 主要业务域
 

@@ -16,6 +16,7 @@
 10. [2026-05-24 用户身份与宿舍模块实施记录](./implementation-progress-20260524.md)。
 11. [实施计划归档](./plans/2026-05-24-multi-tenant-identity-and-dorm.md)：早期多租户身份与宿舍模块实施计划。
 12. [全平台数据字典实施说明](./data-dictionary-implementation.md)：数值编码、数据模型、缓存、接口、前端复用与新增字典约束。
+13. [校园知识库 Agent 实施说明](./knowledge-agent.md)：LangChain4j、Redis Stack、权限检索、会话、文档摄取、整数状态和生产运维约束。
 
 ## 配套长期规范
 

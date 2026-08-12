@@ -30,7 +30,7 @@
 
     <h3>技术架构</h3>
     <p>
-      前端基于 Vue 3、Vite、Vue Router、Pinia 和 Element Plus 构建；后端基于 Spring Boot、Spring Security、JWT、MyBatis-Plus、MySQL、Redis、Spring AI 和 x-file-storage 构建。
+      前端基于 Vue 3、Vite、Vue Router、Pinia 和 Element Plus 构建；后端基于 Spring Boot、Spring Security、JWT、MyBatis-Plus、MySQL、Redis Stack、LangChain4j 和 x-file-storage 构建。
     </p>
 
     <h3>未来展望</h3>

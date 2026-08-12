@@ -242,3 +242,12 @@ npm run build
 
 - `OperateLogServiceImpl` 与 `LoginInfoServiceImpl` 的分页查询必须保持最新日志优先，并使用主键倒序作为同时间记录的稳定排序条件。
 - 修改日志查询时运行 `LogListOrderingTest`，防止分页查询恢复为无序或旧日志优先。
+
+## 2026-08-13 校园知识库 Agent 运行与验证
+
+- 基础设施需要 MySQL、Redis Stack 和 Ollama；语言模型使用 DeepSeek API。至少配置 `DEEPSEEK_API_KEY`，其他模型、检索、摄取和记忆参数可通过 `application.yml` 中的环境变量覆盖。
+- 数据库按文件名顺序执行 `sql/v0.1.0/migrations/V20260813_003` 至 `V20260813_008`；多实例共享同一 MySQL、Redis Stack 和对象存储。
+- 生产环境必须让 Redis 提供 RediSearch 模块；普通 Redis 不能执行向量与 BM25 索引命令。
+- 后端验证：`mvn -f campus/pom.xml test`、`mvn -f campus/pom.xml package -DskipTests`。
+- 前端验证：进入 `campus-web` 后运行 `npm.cmd test -- --run`、`npm.cmd run build`。
+- 上线前另行执行真实依赖集成与容量验收，覆盖跨租户/角色/部门隔离、百万块检索 P95、DeepSeek 断流、Ollama/Redis/MySQL 重启、摄取租约接管和 ACTIVE 索引无空窗切换。

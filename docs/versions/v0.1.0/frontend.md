@@ -109,7 +109,8 @@
 | `views/monitor/logininfo/` | 登录日志。 |
 | `views/monitor/operlog/` | 操作日志。 |
 | `views/monitor/online/` | 在线用户。 |
-| `views/chat/` | AI 聊天页面和消息组件。 |
+| `views/ai/knowledge/` | 知识库、可见范围和文档管理。 |
+| `views/ai/chat/` | 多会话流式知识问答与引用展示。 |
 
 ## 2026-05-29 宿舍公寓管理补充
 
@@ -135,7 +136,8 @@
 - `api/campus/`：学生、教师、请假、宿舍。
 - `api/monitor/`：登录日志、操作日志、在线用户。
 - `api/upload.js`：图片和头像上传。
-- `api/chatAPI.js`：AI 聊天。
+- `api/ai/knowledge.js`：知识库与文档管理。
+- `api/ai/conversation.js`：知识问答、会话与消息历史。
 
 ## 构建命令
 
@@ -153,7 +155,7 @@ npm run preview
 
 - `campus-web/src/utils/request.js` 统一处理后端 `Result.message`：写操作成功且后端返回非默认 `success` 时由响应拦截器弹出成功提示；错误提示也由响应拦截器统一处理。
 - 页面组件不再对同一个 API 成功/失败响应额外调用 `ElMessage.success` 或 `ElMessage.error`，避免一次操作出现多条提示。
-- 页面内仍可保留本地交互提示，例如表单校验、取消确认、文件类型校验、导出下载结果、非封装请求 `chatAPI.js` 的错误提示。
+- 页面内仍可保留本地交互提示，例如表单校验、取消确认、文件类型校验、导出下载结果和流式请求错误提示。
 - 如某个请求需要静默成功提示，可在 axios 配置中传入 `showSuccess: false` 或 `silent: true`。
 
 ## 2026-05-30 教师新增表单补充

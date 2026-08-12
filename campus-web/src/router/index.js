@@ -41,14 +41,6 @@ export const constantRoutes = [
           icon: 'user'
         },
         component: () => import('@/views/user/personalCenter.vue'), // 用户信息组件
-      },
-      {
-        path: '/chat',
-        meta: {
-          title: 'AI聊天助手',
-          icon: 'chat-ai'
-        },
-        component: () => import('@/views/chat/ChatAI.vue')
       }
     ]
   }

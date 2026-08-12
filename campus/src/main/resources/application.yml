@@ -45,30 +45,12 @@ spring:
       maxPoolPreparedStatementPerConnectionSize: 20
       connectTimeout: 30000
       socketTimeout: 60000
-    # spring-ai配置
-  ai:
-    openai:
-      api-key: ${aliyun-openai.api-key}
-      base-url: ${aliyun-openai.base-url}
-      chat:
-        options:
-          model: qwen-max-latest
-        # 向量模型
-      embedding:
-        options:
-          model: text-embedding-v3
-          dimensions: 1024
-    ollama:
-      base-url: http://localhost:11434
-      chat:
-        model: deepseek-r1:1.5b
 mybatis-plus:
   mapperLocations: classpath*:mapper/**/*Mapper.xml
   typeAliasesPackage: com.lcx.domain
 logging:
   level:
     com.lcx: debug
-    org.springframework.ai: debug
 
 dromara:
   x-file-storage: #文件存储配置

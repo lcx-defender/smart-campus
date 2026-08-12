@@ -93,7 +93,8 @@
 | 操作日志 | `api/monitor/operateLog.js` | `OperateLogController` |
 | 在线用户 | `api/monitor/onlineUser.js` | `UserOnlineController` |
 | 上传 | `api/upload.js` | `FileUploadController` |
-| AI 聊天 | `api/chatAPI.js` | `ChatController`、`CustomerServiceController`、`ChatHistoryController` |
+| 知识库管理 | `api/ai/knowledge.js` | `KnowledgeBaseController`、`KnowledgeDocumentController` |
+| 知识问答与会话 | `api/ai/conversation.js` | `KnowledgeAnswerController`、`AiConversationController` |
 
 ## 宿舍模块关键路径
 
