@@ -24,6 +24,7 @@ sql/
 - `v0.0.0/baseline/campus.sql`：由 `20260524_before_identity_and_dorm_refactor.sql` 快照迁移而来，表示身份与宿舍重构前的完整结构。
 - `v0.0.0/migrations/`：从 `v0.0.0` 演进到 `v0.1.0` 的正式增量脚本。
 - `v0.1.0/baseline/campus.sql`：由原后端最新完整基线迁移而来，表示当前最新完整基线。
+- `v0.1.0/migrations/V20260812_001__numeric_data_dictionary.sql`：将字典值与相关业务字段统一为数值编码，并初始化全平台 11 类字典。
 
 ## 初始化方式
 
@@ -38,6 +39,8 @@ mysql -u <user> -p <database> < sql/v0.1.0/baseline/campus.sql
 1. 导入 `sql/v0.0.0/baseline/campus.sql`。
 2. 按文件名顺序执行 `sql/v0.0.0/migrations/` 下所有脚本。
 3. 对比执行后的结构与 `sql/v0.1.0/baseline/campus.sql`。
+
+已处于 `v0.1.0` 基线的开发库，应按文件名顺序执行 `sql/v0.1.0/migrations/` 中的增量脚本。执行数值字典迁移前，必须先备份数据库并处理脚本预检报告的非数值或超范围历史值。
 
 ## 后续维护规则
 

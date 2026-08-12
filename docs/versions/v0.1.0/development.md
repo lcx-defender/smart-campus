@@ -107,10 +107,11 @@ cd campus
 mvn test
 ```
 
-前端当前 `package.json` 未配置测试脚本。修改前端时至少应执行：
+前端已配置 Vitest 测试脚本。修改前端时应执行：
 
 ```bash
 cd campus-web
+npm test
 npm run build
 ```
 
@@ -171,3 +172,9 @@ npm run build
 
 - 新增或修改前端必填表单项时，应同步检查后端 DTO/PO 校验注解与 Controller `@Validated` 分组，避免只在前端拦截。
 - 新增教师场景中，`teacherId` 教师工号必须由前端提交，并由后端 `Teacher.addTeacher` 分组进行非空白校验。
+
+## 2026-08-12 数据字典运行与验证
+
+- 现有 `v0.1.0` 开发库按顺序执行 `sql/v0.1.0/migrations/V20260812_001__numeric_data_dictionary.sql`；脚本会校验存量数据可否安全转为 `0~255` 数值。
+- 后端修改后执行 `cd campus && mvn test`；前端修改后执行 `cd campus-web && npm test && npm run build`。
+- 字典业务读取在 Redis 不可用时会回源 MySQL，但完整联调仍建议启动 Redis，以验证缓存清理和刷新流程。

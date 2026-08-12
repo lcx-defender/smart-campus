@@ -111,6 +111,14 @@
 
 ## API 封装
 
+## 2026-08-12 数据字典补充
+
+- `src/constants/dictTypes.js` 集中管理字典类型，`src/utils/dict.js` 提供 `useDict`、`getDictLabel` 和数值归一化，`src/store/dict.js` 提供会话级缓存。
+- `src/components/DictTag/index.vue` 根据 `listClass` 统一显示 Element Plus 标签；未配置样式也不影响字典生效。
+- 用户、角色、部门、学生、教师、请假、公寓管理和宿舍分配记录页已移除局部字符串映射，改为通用数值字典。
+- 字典表单选项使用 `:value="item.value"`，不得将数值编码转换为数字字符串提交。
+- 数据字典管理页支持类型和数据增删改查、样式选择、排序与缓存刷新；本轮不支持 Excel 导出和使用计数。
+
 主要 API 目录：
 
 - `api/login.js`：登录、验证码、退出。
