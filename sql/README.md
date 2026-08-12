@@ -25,6 +25,7 @@ sql/
 - `v0.0.0/migrations/`：从 `v0.0.0` 演进到 `v0.1.0` 的正式增量脚本。
 - `v0.1.0/baseline/campus.sql`：由原后端最新完整基线迁移而来，表示当前最新完整基线。
 - `v0.1.0/migrations/V20260812_001__numeric_data_dictionary.sql`：将字典值与相关业务字段统一为数值编码，并初始化全平台 11 类字典。
+该脚本以 `sys_dict_type`、`sys_dict_data` 为空表作为已确认前提，不包含旧字典内容的迁移、清洗和去重兼容逻辑。
 
 ## 初始化方式
 
