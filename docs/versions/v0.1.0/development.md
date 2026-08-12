@@ -177,6 +177,6 @@ npm run build
 
 - 现有 `v0.1.0` 开发库按顺序执行 `sql/v0.1.0/migrations/V20260812_001__numeric_data_dictionary.sql`；脚本会校验存量数据可否安全转为 `0~255` 数值。
 - 2026-08-12 通过 MySQL MCP 确认 `sys_dict_type`、`sys_dict_data` 均为 0 行；迁移脚本不处理旧字典内容，仅调整结构并直接初始化首批字典。
-- MySQL MCP 当前未获得 `campus` schema 的 `SCHEMA_DDL_PERMISSIONS`，因此实际数据库尚未执行 DDL；开放权限后需从脚本第一条 DDL 重新执行。
+- 2026-08-12 开放 `campus` schema 的 `SCHEMA_DDL_PERMISSIONS` 后已通过 MySQL MCP 执行该脚本：16 条结构及字段类型变更全部成功，初始化 11 个字典类型和 41 个字典项。验收确认目标字段均为无符号数值类型，两个字典索引已建立，重复编码和非法字典项数均为 0。
 - 后端修改后执行 `cd campus && mvn test`；前端修改后执行 `cd campus-web && npm test && npm run build`。
 - 字典业务读取在 Redis 不可用时会回源 MySQL，但完整联调仍建议启动 Redis，以验证缓存清理和刷新流程。
