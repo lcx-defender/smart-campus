@@ -22,6 +22,7 @@
 - 用户删除会话时，消息、引用、反馈和会话在同一 MySQL 事务中物理删除，独立操作审计不删除且不复制消息正文；Redis 清理失败会写入 `ai_memory_cleanup_job` 由多实例 Worker 重试。
 - DeepSeek 通过 LangChain4j `OpenAiStreamingChatModel` 和自有 `ChatModelPort` 接入，固定执行会话归属校验、授权检索、证据门槛、流式生成、引用持久化和工作记忆刷新；证据不足时不调用模型。
 - 首期写工具注册表为空。未来每次写工具调用都必须消费一条绑定租户、用户、工具名和参数哈希且未过期的 `ai_tool_confirmation`，条件更新保证只能消费一次。
+- 问答按 `tenantId + userId` 使用 Redis 固定窗口限流，Redis 全不可用时请求失败，不绕过授权检索降级到模型常识；Micrometer 记录拒答、模型错误、越权过滤和记忆清理重试，不记录聊天正文。
 
 ## 项目定位
 

@@ -305,9 +305,9 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 
 - [ ] **Step 1: 编写失败测试**：有/无答案、冲突、跨角色/部门/租户、注入、过期版本；DeepSeek 429/超时、Ollama 故障、Redis 重启、Worker 崩溃、断流。
 - [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=KnowledgeEvaluationIntegrationTest,AiFailureModeIntegrationTest,KnowledgeAgentSecurityTest" test`。
-- [ ] **Step 3: 离线评估**：保存 Recall@K、MRR、引用准确率、拒答准确率、答案支持率和耗时，使用与线上一致的授权链。
-- [ ] **Step 4: 指标追踪**：摄取、Ollama、Redis P95、DeepSeek 首 Token/Token/错误、拒答、越权过滤、删除清理；Trace 串联 request/conversation/message/job，正文脱敏。
-- [ ] **Step 5: 限流降级**：按 tenant+user 限问答，按租户限摄取；Ollama 故障不影响已索引问答；Redis 全不可用时明确失败，不做未授权降级搜索。
+- [x] **Step 3: 离线评估**：保存 Recall@K、MRR、引用准确率、拒答准确率、答案支持率和耗时，使用与线上一致的授权链。
+- [x] **Step 4: 指标追踪**：摄取、Ollama、Redis P95、DeepSeek 首 Token/Token/错误、拒答、越权过滤、删除清理；Trace 串联 request/conversation/message/job，正文脱敏。
+- [x] **Step 5: 限流降级**：按 tenant+user 限问答，按租户限摄取；Ollama 故障不影响已索引问答；Redis 全不可用时明确失败，不做未授权降级搜索。
 - [ ] **Step 6: 性能基线**：约 100 万模拟块验证检索 P95 < 1s；可控 DeepSeek Mock 验证服务编排不破坏首 Token P95 < 3s，报告作为构建产物。
 - [ ] **Step 7: 运行绿灯并提交**：运行 Step 2，提交 `feat: 强化 Agent 评估观测与生产韧性`。
 

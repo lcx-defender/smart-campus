@@ -8,6 +8,8 @@ import com.lcx.campus.ai.port.ConversationStorePort;
 import com.lcx.campus.ai.port.CurrentAiUserPort;
 import com.lcx.campus.exception.common.DataNotFoundException;
 import org.springframework.stereotype.Service;
+import com.lcx.campus.ai.port.AiRateLimitPort;
+import com.lcx.campus.exception.common.BusinessException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,16 +21,22 @@ public class ConversationAnswerApplicationService {
     private final ConversationStorePort store;
     private final ConversationContextService context;
     private final KnowledgeAnswerApplicationService answerService;
+    private final AiRateLimitPort rateLimiter;
 
     public ConversationAnswerApplicationService(CurrentAiUserPort currentUser, ConversationStorePort store,
                                                 ConversationContextService context,
-                                                KnowledgeAnswerApplicationService answerService) {
+                                                KnowledgeAnswerApplicationService answerService,
+                                                AiRateLimitPort rateLimiter) {
         this.currentUser = currentUser; this.store = store; this.context = context; this.answerService = answerService;
+        this.rateLimiter = rateLimiter;
     }
 
     public void answer(Long conversationId, String question, List<Long> knowledgeBaseIds,
                        Consumer<AnswerEvent> downstream) {
         AiUserContext user = currentUser.get();
+        if (!rateLimiter.allowAnswer(user.tenantId(), user.userId(), 30, java.time.Duration.ofMinutes(1))) {
+            throw new BusinessException("问答请求过于频繁，请稍后再试");
+        }
         store.find(user.tenantId(), user.userId(), conversationId)
                 .orElseThrow(() -> new DataNotFoundException("会话不存在"));
         List<ChatGenerationRequest.ChatTurn> history = context.load(user.tenantId(), user.userId(), conversationId);

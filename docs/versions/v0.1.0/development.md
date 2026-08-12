@@ -6,6 +6,8 @@ AI 会话历史以 MySQL 为事实源，Redis 工作记忆只保存由 `campus.a
 
 浏览器知识库管理菜单由 `V20260813_008__add_ai_menu_permissions.sql` 增加，该脚本只新增菜单与权限，不自动绑定角色。前端验证命令为 `npm.cmd test -- --run src/views/ai/knowledge/index.spec.js src/utils/ai/status.spec.js` 与 `npm.cmd run build`。
 
+约 100 万知识切片的检索 P95 与 DeepSeek 首 Token P95 必须在接近生产规格的 Redis Stack、网络和模型环境执行，不以单元测试结果代替；目标分别为 `< 1s` 与 `< 3s`，报告作为上线验收产物保存。
+
 启动 Agent 能力前应配置以下环境变量，示例值均为占位符：
 
 ```text
