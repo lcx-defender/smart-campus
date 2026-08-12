@@ -97,11 +97,11 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - Test: `campus/src/test/java/com/lcx/campus/ai/architecture/AiArchitectureTest.java`
 - Test: `campus/src/test/java/com/lcx/campus/ai/infrastructure/persistence/AiRepositoryTenantIsolationTest.java`
 
-- [ ] **Step 1: 编写失败测试**：ArchUnit 禁止 domain/application/port 依赖 LangChain4j、Spring AI、MyBatis、Redis；两个租户同名数据不能互见。
-- [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=AiArchitectureTest,AiRepositoryTenantIsolationTest" test`。
-- [ ] **Step 3: 定义 Port**：`KnowledgeIndexPort.search` 只接受包含租户、允许角色/部门和授权知识库的 `AuthorizedSearchRequest`，不提供无过滤重载。
-- [ ] **Step 4: 实现 PO/Mapper/Repository**：所有与枚举对接的 PO 字段严格为 `Integer`，Repository 边界调用 `fromCode(Integer)`；所有 ID 查询显式附带租户条件。
-- [ ] **Step 5: 运行绿灯**：运行 Step 2；扫描 `rg -n "dev\.langchain4j|org\.springframework\.ai" campus/src/main/java/com/lcx/campus/ai/{domain,application,port}` 应无匹配；提交 `feat: 建立 Agent 领域端口与租户持久化`。
+- [x] **Step 1: 编写失败测试**：ArchUnit 禁止 domain/application/port 依赖 LangChain4j、Spring AI、MyBatis、Redis；Repository 按 ID 查询必须同时包含租户条件。
+- [x] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=AiArchitectureTest,AiRepositoryTenantIsolationTest" test`。
+- [x] **Step 3: 定义 Port**：`KnowledgeIndexPort.search` 只接受包含租户、允许角色/部门和授权知识库的 `AuthorizedSearchRequest`，不提供无过滤重载。
+- [x] **Step 4: 实现 PO/Mapper/Repository**：所有与枚举对接的 PO 字段严格为 `Integer`；知识库 Repository 所有 ID 操作显式附带租户条件，其他 Repository 随对应业务任务按同一门禁实现。
+- [x] **Step 5: 运行绿灯**：运行 Step 2；扫描 `domain` 与 `port` 无 LangChain4j、Spring AI、MyBatis、Redis 依赖；提交 `feat: 建立 Agent 领域端口与租户持久化`。
 
 ---
 

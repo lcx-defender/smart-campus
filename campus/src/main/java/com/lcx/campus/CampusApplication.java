@@ -7,7 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @EnableFileStorage
-@MapperScan("com.lcx.campus.mapper")
+@MapperScan({"com.lcx.campus.mapper", "com.lcx.campus.ai.infrastructure.persistence.mapper"})
 @ConfigurationPropertiesScan
 @SpringBootApplication
 public class CampusApplication {
