@@ -6,6 +6,7 @@
 - 新增 `campus.ai` 类型安全配置。DeepSeek API Key 必须通过 `DEEPSEEK_API_KEY` 环境变量提供，仓库不保存真实密钥。
 - 新增知识库、文档摄取、任务、会话和消息状态枚举。所有枚举显式使用 `Integer code`，非法 code 通过 `fromCode(Integer)` 拒绝。
 - 与枚举对接的 Controller 入参、Command、Query、DTO、VO、PO 和事件字段统一使用 `Integer`，领域边界显式转换为枚举。
+- 新增 `V20260813_003__create_ai_knowledge_agent_tables.sql`，包含知识、摄取、会话、引用、反馈和评估共 14 张事实表。AI 表不使用数据库外键，会话删除由应用服务事务显式完成，独立操作审计不受影响。
 
 ## 项目定位
 

@@ -58,3 +58,9 @@ mysql -u <user> -p <database> < sql/v0.1.0/baseline/campus.sql
 - `v0.1.0/migrations/V20260812_002__complete_dorm_operation_permissions.sql` 在“公寓管理”下幂等新增 `dorm:bed:self-config` 与 `dorm:bed:assign` 两个按钮权限。
 - 脚本要求“公寓管理”父菜单唯一；若父菜单缺失或重复则不插入，避免错误挂载。
 - 脚本不创建宿管角色、不绑定任何角色，也不新增 `dorm:bed:self-select` 权限菜单。
+
+## 2026-08-13 校园知识库 Agent 事实模型
+
+- `v0.1.0/migrations/V20260813_003__create_ai_knowledge_agent_tables.sql` 新增知识库、三级可见范围、文档版本、切片、持久化任务、会话消息、引用、反馈和离线评估表。
+- 所有 AI 表都以 `tenant_id` 作为核心查询和隔离字段；状态与阶段使用无符号数值列，对应 Java 枚举的 `Integer code`。
+- 遵循项目 SQL 规范，不创建数据库外键。会话相关数据由应用服务在同一事务中显式物理删除，独立 `sys_operate_log` 不受影响。

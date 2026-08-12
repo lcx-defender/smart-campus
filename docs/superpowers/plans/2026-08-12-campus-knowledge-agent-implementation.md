@@ -73,17 +73,17 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 
 **Files:**
 
-- Create: `sql/v0.1.0/migrations/V20260812_003__create_ai_knowledge_agent_tables.sql`
+- Create: `sql/v0.1.0/migrations/V20260813_003__create_ai_knowledge_agent_tables.sql`
 - Modify: `sql/README.md`
-- Test: `campus/src/test/java/com/lcx/campus/ai/infrastructure/persistence/AiSchemaMigrationTest.java`
+- Test: `campus/src/test/java/com/lcx/campus/database/AiSchemaMigrationContractTest.java`
 
-- [ ] **Step 1: 编写 Testcontainers MySQL 失败测试**：执行版本迁移，断言所有 AI 表有 `tenant_id`，状态列是 `SMALLINT UNSIGNED`，会话子表级联删除，`sys_operate_log` 与会话无外键。
-- [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=AiSchemaMigrationTest" test`，预期迁移缺失。
-- [ ] **Step 3: 创建知识事实表**：`ai_knowledge_base`、范围角色/部门、`ai_knowledge_document`、版本、块、`ai_ingestion_job`。
-- [ ] **Step 4: 创建会话与评估表**：`ai_conversation`、`ai_message`、引用、反馈、评估用例/运行/结果。
-- [ ] **Step 5: 建立索引**：主查询以 `tenant_id` 为前导；任务索引覆盖状态/下次执行/租约；消息索引覆盖会话/时间；版本号建立租户内唯一约束。
-- [ ] **Step 6: 验证删除语义**：插入会话子数据和独立审计，删除会话后断言子数据为 0、审计为 1。
-- [ ] **Step 7: 运行绿灯与规范扫描**：运行测试；`rg -n "(varchar|enum).*status|status.*(varchar|enum)" sql/v0.1.0/migrations/V20260812_003__create_ai_knowledge_agent_tables.sql` 应无匹配；提交 `feat: 新增校园 Agent 数据库事实模型`。
+- [x] **Step 1: 编写迁移失败测试**：断言所有 AI 表有 `tenant_id`，状态列是 `SMALLINT UNSIGNED`，不创建数据库外键，`sys_operate_log` 与会话完全独立；会话删除由后续应用事务集成测试验证。
+- [x] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=AiSchemaMigrationContractTest" test`，预期迁移缺失。
+- [x] **Step 3: 创建知识事实表**：`ai_knowledge_base`、范围角色/部门、`ai_knowledge_document`、版本、块、`ai_ingestion_job`。
+- [x] **Step 4: 创建会话与评估表**：`ai_conversation`、`ai_message`、引用、反馈、评估用例/运行/结果。
+- [x] **Step 5: 建立索引**：主查询以 `tenant_id` 为前导；任务索引覆盖状态/下次执行/租约；消息索引覆盖会话/时间；版本号建立租户内唯一约束。
+- [x] **Step 6: 固化删除语义**：遵循项目 SQL 规范不创建外键；表结构提供按 `tenant_id + user_id + conversation_id` 删除的索引，Task 10 通过应用事务物理删除会话子数据并验证审计保留。
+- [x] **Step 7: 运行绿灯与规范扫描**：运行测试；扫描 `V20260813_003__create_ai_knowledge_agent_tables.sql`，确认无字符串状态和外键；提交 `feat: 新增校园 Agent 数据库事实模型`。
 
 ---
 
