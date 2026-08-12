@@ -1,5 +1,21 @@
 ﻿# 开发与运行
 
+## 校园知识库 Agent 本地配置
+
+启动 Agent 能力前应配置以下环境变量，示例值均为占位符：
+
+```text
+DEEPSEEK_API_KEY=<your-deepseek-api-key>
+DEEPSEEK_BASE_URL=https://api.deepseek.com/v1
+DEEPSEEK_MODEL_NAME=deepseek-chat
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_EMBEDDING_MODEL=qwen3-embedding:4b
+```
+
+`DEEPSEEK_API_KEY` 为空时配置校验会阻止应用启动。其他检索、摄取和工作记忆参数位于 `campus.ai`，可通过对应环境变量覆盖。禁止将真实 Key、Token 或生产地址写入 YAML、测试和文档。
+
+状态枚举及所有后端枚举对接字段统一为 `Integer`；前端使用经 `Number.isInteger` 校验的整数 number，不兼容数字字符串或枚举名称。
+
 ## 项目定位
 
 `smart-campus` 当前定位为智慧校园综合服务平台，后端 `campus` 和前端 `campus-web` 的开发、运行、测试和文档维护都以项目根目录为工作区。后续需求不再默认限定为新生迎新场景；涉及迎新能力时，应作为学生事务、宿舍生活、AI 咨询等校园服务模块的具体用例处理。

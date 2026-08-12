@@ -6,7 +6,7 @@
 
 **Architecture:** 在 `campus` 内采用模块化单体，通过自有 Port 隔离模型、向量索引、文件存储和工作记忆。LangChain4j 负责 DeepSeek 与 Ollama 接入，应用层负责权限、检索、会话和确定性编排。MySQL 保存业务事实和完整会话，Redis Stack 保存知识索引和可重建工作记忆，原始文件使用现有对象存储。
 
-**Tech Stack:** Java 17、Spring Boot 3.4.2、LangChain4j 1.18.0、DeepSeek API、Ollama Qwen Embedding、MySQL、Redis Stack、MyBatis-Plus、Testcontainers、Vue 3、Element Plus、Vitest。
+**Tech Stack:** Java 17、Spring Boot 3.4.2、LangChain4j 1.18.1、DeepSeek API、Ollama Qwen Embedding、MySQL、Redis Stack、MyBatis-Plus、Testcontainers、Vue 3、Element Plus、Vitest。
 
 ## 全局约束
 
@@ -52,7 +52,7 @@ docs/versions/v0.1.0/
 - Test: `campus/src/test/java/com/lcx/campus/ai/api/AiEnumFieldContractTest.java`
 - Test: `campus/src/test/java/com/lcx/campus/config/AiPropertiesTest.java`
 
-- [ ] **Step 1: 编写失败测试**：反射断言每个状态枚举的 `code`、Getter、`fromCode` 均为 `Integer`，状态码唯一；扫描 AI 模块所有与枚举对接的 Controller 入参、Command、Query、DTO、VO、PO 和事件字段，断言字段类型严格为 `Integer`；配置缺少 DeepSeek/Ollama 必填项时启动失败。
+- [x] **Step 1: 编写失败测试**：反射断言每个状态枚举的 `code`、Getter、`fromCode` 均为 `Integer`，状态码唯一；扫描 AI 模块所有与枚举对接的 Controller 入参、Command、Query、DTO、VO、PO 和事件字段，断言字段类型严格为 `Integer`；配置缺少 DeepSeek/Ollama 必填项时启动失败。
 
 ```java
 Field code = type.getDeclaredField("code");
@@ -61,11 +61,11 @@ assertThat(type.getMethod("getCode").getReturnType()).isEqualTo(Integer.class);
 assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(type);
 ```
 
-- [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=AiStatusEnumContractTest,AiEnumFieldContractTest,AiPropertiesTest" test`，预期因类型不存在失败。
-- [ ] **Step 3: 固定 LangChain4j 1.18.0**：添加 `langchain4j`、`langchain4j-open-ai`、`langchain4j-ollama`，不引入实验性 agentic 模块。
-- [ ] **Step 4: 实现 `AiProperties`**：包含 DeepSeek baseUrl/apiKey/model/timeout、Ollama baseUrl/embeddingModel、检索 TopK/阈值、摄取上限/租约/重试、记忆条数/TTL；配置仅使用环境变量占位符。
-- [ ] **Step 5: 实现六个状态枚举**：严格采用设计文档的 `KnowledgeBaseStatus`、`KnowledgeDocumentStatus`、`KnowledgeIngestionStage`、`KnowledgeJobStatus`、`AiConversationStatus`、`AiMessageStatus` 数值。
-- [ ] **Step 6: 运行绿灯并提交**：执行 Step 2 命令，预期 PASS；提交 `feat: 建立校园 Agent 配置与状态契约`。
+- [x] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=AiStatusEnumContractTest,AiEnumFieldContractTest,AiPropertiesTest" test`，预期因类型不存在失败。
+- [x] **Step 3: 固定 LangChain4j 1.18.1**：添加 `langchain4j`、`langchain4j-open-ai`、`langchain4j-ollama`，不引入实验性 agentic 模块。
+- [x] **Step 4: 实现 `AiProperties`**：包含 DeepSeek baseUrl/apiKey/model/timeout、Ollama baseUrl/embeddingModel、检索 TopK/阈值、摄取上限/租约/重试、记忆条数/TTL；配置仅使用环境变量占位符。
+- [x] **Step 5: 实现六个状态枚举**：严格采用设计文档的 `KnowledgeBaseStatus`、`KnowledgeDocumentStatus`、`KnowledgeIngestionStage`、`KnowledgeJobStatus`、`AiConversationStatus`、`AiMessageStatus` 数值。
+- [x] **Step 6: 运行绿灯并提交**：执行 Step 2 命令，预期 PASS；提交 `feat: 建立校园 Agent 配置与状态契约`。
 
 ---
 

@@ -84,3 +84,26 @@ dromara:
         bucket-name: ${aliyun-oss.bucket-name}
         domain: ${aliyun-oss.domain} # 访问域名，注意“/”结尾，例如：https://abc.oss-cn-shanghai.aliyuncs.com/
         base-path: ${aliyun-oss.base-path} # 基础路径,比如upload/，如果不需要可以留空
+
+campus:
+  ai:
+    deep-seek:
+      base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com/v1}
+      api-key: ${DEEPSEEK_API_KEY:}
+      model-name: ${DEEPSEEK_MODEL_NAME:deepseek-chat}
+      timeout: ${DEEPSEEK_TIMEOUT:60s}
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      embedding-model: ${OLLAMA_EMBEDDING_MODEL:qwen3-embedding:4b}
+    retrieval:
+      vector-top-k: ${AI_RETRIEVAL_VECTOR_TOP_K:30}
+      keyword-top-k: ${AI_RETRIEVAL_KEYWORD_TOP_K:30}
+      final-top-k: ${AI_RETRIEVAL_FINAL_TOP_K:8}
+      min-evidence-score: ${AI_RETRIEVAL_MIN_EVIDENCE_SCORE:0.55}
+    ingestion:
+      max-file-size-mb: ${AI_INGESTION_MAX_FILE_SIZE_MB:50}
+      max-attempts: ${AI_INGESTION_MAX_ATTEMPTS:5}
+      lease-duration: ${AI_INGESTION_LEASE_DURATION:2m}
+    memory:
+      recent-message-count: ${AI_MEMORY_RECENT_MESSAGE_COUNT:20}
+      ttl: ${AI_MEMORY_TTL:30m}

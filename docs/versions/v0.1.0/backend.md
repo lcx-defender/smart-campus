@@ -1,5 +1,12 @@
 ﻿# 后端说明：campus
 
+## 校园知识库 Agent 重构基线
+
+- 新增 LangChain4j `1.18.1` 的核心、OpenAI-compatible 与 Ollama 模块；旧 Spring AI 在迁移期间暂时保留，最终切换后移除。
+- 新增 `campus.ai` 类型安全配置。DeepSeek API Key 必须通过 `DEEPSEEK_API_KEY` 环境变量提供，仓库不保存真实密钥。
+- 新增知识库、文档摄取、任务、会话和消息状态枚举。所有枚举显式使用 `Integer code`，非法 code 通过 `fromCode(Integer)` 拒绝。
+- 与枚举对接的 Controller 入参、Command、Query、DTO、VO、PO 和事件字段统一使用 `Integer`，领域边界显式转换为枚举。
+
 ## 项目定位
 
 `campus` 是智慧校园综合服务平台的后端服务，负责提供认证授权、系统管理、校园业务、宿舍资源、请假审批、日志审计、文件上传和 AI 服务等通用能力。迎新相关能力作为校园业务的一部分沉淀在学生管理、宿舍分配和 AI 咨询等模块中，后续新增能力应优先复用账号、身份、权限、租户、审计和文件服务等基础能力。

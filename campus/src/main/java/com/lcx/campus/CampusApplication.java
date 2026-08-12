@@ -4,9 +4,11 @@ import org.dromara.x.file.storage.spring.EnableFileStorage;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @EnableFileStorage
 @MapperScan("com.lcx.campus.mapper")
+@ConfigurationPropertiesScan
 @SpringBootApplication
 public class CampusApplication {
 
