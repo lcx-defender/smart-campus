@@ -45,11 +45,25 @@ class DataDictionaryMigrationContractTest {
         );
         dictTypes.forEach(dictType -> assertTrue(sql.contains("'" + dictType + "'"), dictType));
 
-        assertTrue(sql.contains("select 0, '男', 0, 'sys_user_sex'"));
-        assertTrue(sql.contains("select 0, '待审批', 0, 'campus_approval_status'"));
-        assertTrue(sql.contains("select 7, '肄业', 7, 'campus_academic_status'"));
-        assertTrue(sql.contains("select 6, '调宿', 6, 'dorm_assignment_operate_type'"));
+        assertTrue(sql.contains("(0, '男', 0, 'sys_user_sex'"));
+        assertTrue(sql.contains("(0, '待审批', 0, 'campus_approval_status'"));
+        assertTrue(sql.contains("(7, '肄业', 7, 'campus_academic_status'"));
+        assertTrue(sql.contains("(6, '调宿', 6, 'dorm_assignment_operate_type'"));
         assertFalse(sql.matches("(?s).*insert into `?sys_dict_data`?.*'(male|female|active|inactive)'.*"));
+    }
+
+    @Test
+    void emptyDictionaryTablesDoNotUseHistoricalContentMigration() throws IOException {
+        String sql = Files.readString(findProjectRoot().resolve(MIGRATION_RELATIVE_PATH))
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("\\s+", " ");
+
+        assertFalse(sql.contains("'sys_dict_data.dict_value' as migration_field"));
+        assertFalse(sql.contains("update `sys_dict_data` set `is_default`"));
+        assertFalse(sql.contains("left join `sys_dict_type` target"));
+        assertFalse(sql.contains("left join `sys_dict_data` target"));
+        assertTrue(sql.contains("insert into `sys_dict_type`"));
+        assertTrue(sql.contains("insert into `sys_dict_data`"));
     }
 
     @Test

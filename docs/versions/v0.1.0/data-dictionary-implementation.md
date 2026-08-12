@@ -45,7 +45,7 @@
 - `dorm_bed_status`
 - `dorm_assignment_operate_type`
 
-正式增量脚本为 `sql/v0.1.0/migrations/V20260812_001__numeric_data_dictionary.sql`。执行前应先确认业务字段不存在无法转换为数值或超出 `0~255` 的历史值。
+正式增量脚本为 `sql/v0.1.0/migrations/V20260812_001__numeric_data_dictionary.sql`。已通过 MySQL MCP 确认当前 `campus` 库的 `sys_dict_type`、`sys_dict_data` 均为空表，因此脚本不迁移、清洗或兼容旧字典内容，完成结构调整后直接初始化首批字典。执行前仍必须确认其他业务字段不存在无法转换为数值或超出 `0~255` 的历史值。
 
 ## 后端接口
 
