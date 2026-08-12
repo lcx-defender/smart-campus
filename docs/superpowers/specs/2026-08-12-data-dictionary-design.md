@@ -187,6 +187,8 @@ Java 枚举和常量继续负责合法值校验、权限判断、审批流及宿
 | --- | --- | --- |
 | `sys_user.sex` | `tinyint unsigned` | `Integer` |
 | `sys_user.user_status` | `tinyint unsigned` | `Integer` |
+| `sys_role.role_status` | `tinyint unsigned` | `Integer` |
+| `sys_dept.status` | `tinyint unsigned` | `Integer` |
 | `leave_info.leave_type` | `tinyint unsigned` | `Integer` |
 | `leave_info.approval_status` | `tinyint unsigned` | `Integer` |
 | `student.academic_status` | `tinyint unsigned` | `Integer` |
