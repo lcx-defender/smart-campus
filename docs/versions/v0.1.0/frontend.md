@@ -5,6 +5,8 @@
 - 动态菜单组件 `ai/knowledge/index` 提供知识库、全校/角色/部门可见范围和文档管理。
 - AI 状态统一由 `src/utils/ai/status.js` 的数值 `Map` 展示，所有入站状态先经 `Number.isInteger` 校验；不兼容数字字符串、枚举名称、小数或空值。
 - 文档上传仅提交原文件，租户、用户和对象存储 Key 均由后端决定；页面展示后端解析与索引状态。
+- 动态菜单组件 `ai/chat/index` 提供多会话知识问答、增量答案、停止生成和引用来源展示；SSE 使用 `fetch + ReadableStream + AbortController`，断流不自动重发。
+- 完整会话消息不写入 `localStorage`；删除前明确提示历史立即永久删除、独立操作审计仍保留。
 
 ## 项目定位
 

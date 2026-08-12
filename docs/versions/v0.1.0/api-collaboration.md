@@ -18,6 +18,7 @@
 - 会话接口位于 `/ai/conversation`，支持创建、本人会话分页、重命名、消息分页和删除。客户端不传 `tenantId/userId`；删除成功表示 MySQL 会话历史已立即物理删除，操作审计仍保留。
 - `POST /ai/conversation/{conversationId}/answer` 返回 `text/event-stream`；事件 `type/messageStatus` 均为 JSON integer，顺序为 started、delta、citation、completed/failed，证据不足返回 refused 且不调用模型。
 - 所有未来业务写工具都需要针对本次参数逐次确认，确认不可复用；首期不暴露任何可执行写工具。
+- 前端 SSE 解析支持 UTF-8 中文跨分片和单分片多事件；收到的 `type/messageStatus` 必须经 `Number.isInteger` 校验，断流或用户取消后不自动重新提交问题。
 
 ## 基础约定
 

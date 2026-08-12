@@ -286,12 +286,12 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - Test: `campus-web/src/utils/ai/sse.spec.js`
 - Test: `campus-web/src/views/ai/chat/index.spec.js`
 
-- [ ] **Step 1: 编写失败测试**：中文断片、多事件同包、异常和取消；增量答案、引用、拒答；删除确认后立即清空。
-- [ ] **Step 2: 运行红灯**：在 `campus-web` 运行 `npm.cmd test -- --run src/utils/ai/sse.spec.js src/views/ai/chat/index.spec.js`。
-- [ ] **Step 3: POST SSE 客户端**：`fetch` + `ReadableStream` + `AbortController`；不自动重复提交可能已生成的请求。
-- [ ] **Step 4: 问答页面**：新建/重命名/删除会话，流式消息、停止/重试、引用定位；完整消息不进 localStorage。
-- [ ] **Step 5: 删除文案**：明确“会话历史立即永久删除，操作审计仍保留”。
-- [ ] **Step 6: 运行绿灯**：运行 Step 2 与 `npm.cmd run build`；提交 `feat: 新增多会话知识问答界面`。
+- [x] **Step 1: 编写失败测试**：中文断片、多事件同包、异常和取消；增量答案、引用、拒答；删除确认后立即清空。
+- [x] **Step 2: 运行红灯**：在 `campus-web` 运行 `npm.cmd test -- --run src/utils/ai/sse.spec.js src/views/ai/chat/index.spec.js`。
+- [x] **Step 3: POST SSE 客户端**：`fetch` + `ReadableStream` + `AbortController`；不自动重复提交可能已生成的请求。
+- [x] **Step 4: 问答页面**：新建/重命名/删除会话，流式消息、停止/重试、引用定位；完整消息不进 localStorage。
+- [x] **Step 5: 删除文案**：明确“会话历史立即永久删除，操作审计仍保留”。
+- [x] **Step 6: 运行绿灯**：运行 Step 2 与 `npm.cmd run build`；提交 `feat: 新增多会话知识问答界面`。
 
 ---
 
