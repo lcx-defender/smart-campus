@@ -14,6 +14,8 @@
 - 摄取 Worker 使用候选查询加条件更新原子领取任务，写入实例 owner 与租约；解析和模型调用不占用数据库长事务。租约过期可由其他实例接管，失败按指数退避，达到上限转 `DEAD_LETTER(4)`。
 - 文档解析使用 PDFBox 与 POI：PDF 按页保留页码，DOCX/Markdown 保留标题路径，TXT 仅接受严格 UTF-8 并保留字符偏移。无可提取文本的 PDF 标记为 `OCR_REQUIRED(6)`。
 - 切块优先保留解析段落边界，超长段落使用固定重叠窗口；`chunkId` 由租户、文档、版本、序号和规范化正文生成 SHA-256，相同输入可重复得到同一结果。
+- Embedding 已通过 LangChain4j `OllamaEmbeddingModel` 接入本地千问向量模型，批量结果会校验数量与维度。Redis Stack 使用原生 `FT.CREATE` 构建 HASH + BM25 + HNSW 索引，物理索引名包含租户、知识库、文档、版本和向量维度。
+- 索引发布遵循 stage、块数校验、ACTIVE 指针切换；校验失败不切换旧 ACTIVE。索引字段包含租户、知识库、文档、版本、整数状态、角色、部门、正文、向量和页码/章节定位。
 
 ## 项目定位
 

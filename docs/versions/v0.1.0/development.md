@@ -22,6 +22,8 @@ OLLAMA_EMBEDDING_MODEL=qwen3-embedding:4b
 
 PDFBox 首次运行可能扫描系统字体并建立本地缓存；生产容器应使用可写且持久的字体缓存目录或在镜像构建阶段预热，避免首个 PDF 任务承担缓存初始化耗时。解析器测试命令为 `mvn -f campus/pom.xml "-Dtest=KnowledgeDocumentParserTest,KnowledgeChunkerTest" test`。
 
+知识索引依赖 Redis Stack 的 RediSearch 模块，普通 Redis 不支持 `FT.CREATE/FT.SEARCH`。部署前应确认 Redis Stack 可用、Ollama 已拉取 `OLLAMA_EMBEDDING_MODEL`，并保证模型维度稳定；模型或维度变更会创建新的物理索引，不能复用旧向量索引。
+
 知识库管理开发验证至少运行：
 
 ```text

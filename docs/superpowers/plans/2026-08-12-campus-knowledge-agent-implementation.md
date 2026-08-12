@@ -188,12 +188,12 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - Create: `campus/src/main/java/com/lcx/campus/ai/application/ingestion/KnowledgeIndexingService.java`
 - Test: `campus/src/test/java/com/lcx/campus/ai/infrastructure/{llm/OllamaEmbeddingAdapterTest,redis/RedisStackKnowledgeIndexIntegrationTest}.java`
 
-- [ ] **Step 1: 编写失败测试**：Mock Ollama 批量请求/维度/超时；Redis Stack Testcontainer 验证新索引校验前旧版本可用，切换后新版本可见，旧版本异步清理。
-- [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=OllamaEmbeddingAdapterTest,RedisStackKnowledgeIndexIntegrationTest" test`。
-- [ ] **Step 3: LangChain4j 接入 Ollama**：用 `OllamaEmbeddingModel`，Adapter 转自有向量类型；模型或维度变化必须新建物理命名空间。
-- [ ] **Step 4: 建 Redis Schema**：使用 Spring Data Redis 原始 `FT.CREATE/FT.SEARCH`；字段含租户、KB、文档、版本、数值状态、角色、部门、正文、向量、定位信息；Key/Alias 含租户和物理版本。
-- [ ] **Step 5: 蓝绿发布**：stage → 块数/元数据/抽样检索校验 → alias/ACTIVE 指针切换 → 清理；任一失败不影响旧 ACTIVE。
-- [ ] **Step 6: 运行绿灯并提交**：运行 Step 2，提交 `feat: 接入 Ollama 与 Redis Stack 知识索引`。
+- [x] **Step 1: 编写失败测试**：Mock Ollama 批量请求/维度/超时；Redis Stack Testcontainer 验证新索引校验前旧版本可用，切换后新版本可见，旧版本异步清理。
+- [x] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=OllamaEmbeddingAdapterTest,RedisStackKnowledgeIndexIntegrationTest" test`。
+- [x] **Step 3: LangChain4j 接入 Ollama**：用 `OllamaEmbeddingModel`，Adapter 转自有向量类型；模型或维度变化必须新建物理命名空间。
+- [x] **Step 4: 建 Redis Schema**：使用 Spring Data Redis 原始 `FT.CREATE/FT.SEARCH`；字段含租户、KB、文档、版本、数值状态、角色、部门、正文、向量、定位信息；Key/Alias 含租户和物理版本。
+- [x] **Step 5: 蓝绿发布**：stage → 块数/元数据/抽样检索校验 → alias/ACTIVE 指针切换 → 清理；任一失败不影响旧 ACTIVE。
+- [x] **Step 6: 运行绿灯并提交**：运行 Step 2，提交 `feat: 接入 Ollama 与 Redis Stack 知识索引`。
 
 ---
 
