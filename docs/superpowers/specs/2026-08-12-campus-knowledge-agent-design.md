@@ -174,18 +174,36 @@ Embedding 模型、摘要指纹、维度、距离算法或分块策略变化时�
 
 ### 7.2 状态机
 
-文档版本主状态如下：
+所有持久化或通过接口传输的业务状态必须使用 Java 枚举类定义。枚举类必须显式声明 `private final Integer code`，通过构造方法赋值并提供 `getCode()`；禁止使用 `String` code、基本类型 `int` code、`ordinal()`、枚举声明顺序或名称推导数据库值。MySQL、JSON、Redis 元数据和前端请求/响应统一保存或传输枚举的 `Integer code`，枚举名称只用于代码可读性、日志和中文文档说明。
+
+第一期至少定义以下状态枚举，code 在实现中不得变更含义：
+
+| 枚举类 | 枚举项与 `Integer code` | 用途 |
+| --- | --- | --- |
+| `KnowledgeBaseStatus` | `ACTIVE(0)`、`DISABLED(1)`、`DELETING(2)` | 知识库启停与删除中状态 |
+| `KnowledgeDocumentStatus` | `UPLOADED(0)`、`QUEUED(1)`、`PROCESSING(2)`、`READY(3)`、`ACTIVE(4)`、`FAILED(5)`、`OCR_REQUIRED(6)`、`DISABLED(7)`、`DELETING(8)` | 文档版本的对外生命周期状态 |
+| `KnowledgeIngestionStage` | `NONE(0)`、`PARSING(1)`、`CHUNKING(2)`、`EMBEDDING(3)`、`VALIDATING(4)`、`PUBLISHING(5)`、`CLEANING(6)` | 文档处理中的当前阶段，不替代文档状态 |
+| `KnowledgeJobStatus` | `PENDING(0)`、`RUNNING(1)`、`SUCCEEDED(2)`、`FAILED(3)`、`DEAD_LETTER(4)` | 摄取、清理、对账和补偿任务状态 |
+| `AiConversationStatus` | `ACTIVE(0)`、`INTERRUPTED(1)`、`FAILED(2)` | 会话运行状态；删除会话采用物理删除，不增加软删除状态 |
+| `AiMessageStatus` | `PENDING(0)`、`STREAMING(1)`、`COMPLETED(2)`、`FAILED(3)`、`CANCELLED(4)` | 单条消息及流式生成状态 |
+
+其他新增业务状态也必须采用同一模式；同一语义禁止同时存在字符串状态和数值状态。Mapper 写入前、Service 接收入参后都必须通过枚举的 `fromCode(Integer code)` 或等价集中方法校验非法 code，不能依赖 MySQL 隐式转换。
+
+文档版本主状态与处理阶段的关系如下：
 
 ```text
-UPLOADED -> QUEUED -> PARSING -> CHUNKING -> EMBEDDING -> READY -> ACTIVE
+UPLOADED(0) -> QUEUED(1) -> PROCESSING(2) -> READY(3) -> ACTIVE(4)
+                                  |
+                                  +-> stage: PARSING(1) / CHUNKING(2) /
+                                      EMBEDDING(3) / VALIDATING(4) / PUBLISHING(5)
 ```
 
 异常状态包括：
 
-- `FAILED`：解析、分块、向量化或发布失败。
-- `OCR_REQUIRED`：扫描文档或有效文本不足。
-- `DISABLED`：人工停用，不参与检索。
-- `DELETING`：正在执行物理清理，立即停止检索。
+- `FAILED(5)`：解析、分块、向量化或发布失败。
+- `OCR_REQUIRED(6)`：扫描文档或有效文本不足。
+- `DISABLED(7)`：人工停用，不参与检索。
+- `DELETING(8)`：正在执行物理清理，立即停止检索。
 
 只有 `ACTIVE` 文档版本能够参与检索。任务阶段、进度、切片数、耗时、重试次数和脱敏失败原因必须向管理员可见。
 
@@ -388,7 +406,7 @@ Worker 通过条件更新抢占任务并获得租约，定期续租。实例宕�
 - 用户反馈；
 - 清理、对账与补偿任务。
 
-所有业务表遵守 `docs/sql-standards.md`：主键使用 `bigint`，金额以外不使用不恰当浮点类型，状态使用明确数值或短字符串编码，时间类型和审计字段保持项目一致，必要字段使用 NOT NULL，按租户和常用查询建立联合索引。
+所有业务表遵守 `docs/sql-standards.md`：主键使用 `bigint`，金额以外不使用不恰当浮点类型；状态字段统一使用能覆盖对应枚举 code 范围的无符号数值类型，不得使用字符串状态。Java 枚举 `code`、MySQL 状态字段、JSON number、Redis 数值元数据和前端 number 必须一一对应。时间类型和审计字段保持项目一致，必要字段使用 NOT NULL，按租户和常用查询建立联合索引。
 
 新增或修改数据库结构必须新增 `sql/v0.1.0/migrations/` 增量脚本，不修改既有历史迁移；基线文件按 `docs/database-script-versioning.md` 的发布规则维护。迁移脚本必须说明前置检查、影响范围和可行回滚策略。
 
@@ -442,6 +460,8 @@ ai:rate-limit:{tenantId}:{userId}:{bucket}
 
 后端测试覆盖：
 
+- 所有状态枚举的 `code` 字段类型为 `Integer`、code 唯一、`fromCode` 正反向转换和非法 code 拒绝；
+- 状态字段在 MySQL、Java、JSON、Redis 元数据和前端之间保持 number 契约，不出现字符串状态或 `ordinal()` 持久化；
 - 知识库与文档三级可见范围；
 - 跨租户、跨角色、跨部门和水平越权；
 - 文档状态机、蓝绿切换、失败不影响旧版本；
@@ -539,6 +559,7 @@ Embedding 模型、模型摘要、分块策略、Prompt、重排策略或语言�
 10. 固定评测集、自动化测试、前端构建、100 万切片容量验证和故障演练全部达到本设计门槛。
 11. 检索 P95 小于 1 秒，正常模型服务条件下流式首字 P95 小于 3 秒。
 12. 相关版本文档、接口协作文档、开发说明、SQL 迁移和 README 已同步更新。
+13. 所有新增业务状态均由 Java 枚举类定义，枚举 `code` 字段统一为 `Integer`；数据库、接口、Redis 元数据与前端统一使用对应数值 code，测试能阻止字符串状态和 `ordinal()` 持久化。
 
 ## 20. 后续演进
 
