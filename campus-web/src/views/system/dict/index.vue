@@ -31,7 +31,10 @@ const load = async () => {
 }
 
 const search = () => { query.pageNo = 1; load() }
-const reset = () => Object.assign(query, { dictName: '', dictType: '', status: null, pageNo: 1, pageSize: 10 }) || load()
+const reset = () => {
+  Object.assign(query, { dictName: '', dictType: '', status: null, pageNo: 1, pageSize: 10 })
+  load()
+}
 const openDialog = row => { editing.value = row || null; dialogVisible.value = true }
 const openData = row => { activeType.value = row; drawerVisible.value = true }
 const remove = async row => {
