@@ -224,12 +224,12 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - Test: `campus/src/test/java/com/lcx/campus/ai/application/{ConversationApplicationServiceTest,ConversationDeletionIntegrationTest}.java`
 - Test: `campus/src/test/java/com/lcx/campus/ai/infrastructure/redis/RedisWorkingMemoryAdapterTest.java`
 
-- [ ] **Step 1: 编写失败测试**：只访问本人同租户会话；MySQL 保存完整历史，Redis 仅最近 N 条/摘要；Redis 丢失可重建；删除后会话子数据和 Redis 消失、审计保留。
-- [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=ConversationApplicationServiceTest,ConversationDeletionIntegrationTest,RedisWorkingMemoryAdapterTest" test`。
-- [ ] **Step 3: 实现会话 API**：创建、分页、重命名、消息分页、删除；条件恒含 tenant+user+conversation；状态使用数值枚举。
-- [ ] **Step 4: 实现工作记忆**：Key 为 `ai:memory:{tenantId}:{userId}:{conversationId}`，带 TTL；Redis 错误从 MySQL 重建，不把 Redis 当事实源。
-- [ ] **Step 5: 实现删除**：MySQL 事务物理删除后删 Redis；Redis 失败进入清理任务且接口不再可读；审计不复制消息正文。
-- [ ] **Step 6: 运行绿灯并提交**：运行 Step 2，提交 `feat: 实现隔离会话历史与可重建记忆`。
+- [x] **Step 1: 编写失败测试**：只访问本人同租户会话；MySQL 保存完整历史，Redis 仅最近 N 条/摘要；Redis 丢失可重建；删除后会话子数据和 Redis 消失、审计保留。
+- [x] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=ConversationApplicationServiceTest,ConversationDeletionIntegrationTest,RedisWorkingMemoryAdapterTest" test`。
+- [x] **Step 3: 实现会话 API**：创建、分页、重命名、消息分页、删除；条件恒含 tenant+user+conversation；状态使用数值枚举。
+- [x] **Step 4: 实现工作记忆**：Key 为 `ai:memory:{tenantId}:{userId}:{conversationId}`，带 TTL；Redis 错误从 MySQL 重建，不把 Redis 当事实源。
+- [x] **Step 5: 实现删除**：MySQL 事务物理删除后删 Redis；Redis 失败进入清理任务且接口不再可读；审计不复制消息正文。
+- [x] **Step 6: 运行绿灯并提交**：运行 Step 2，提交 `feat: 实现隔离会话历史与可重建记忆`。
 
 ---
 

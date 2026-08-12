@@ -2,6 +2,8 @@
 
 ## 校园知识库 Agent 本地配置
 
+AI 会话历史以 MySQL 为事实源，Redis 工作记忆只保存由 `campus.ai.memory.recent-message-count` 和 `ttl` 限制的近期消息，不得保存完整会话。会话物理删除的 Redis 补偿迁移为 `V20260813_006__add_ai_memory_cleanup_job.sql`，应按脚本版本顺序执行，不修改已发布迁移。
+
 启动 Agent 能力前应配置以下环境变量，示例值均为占位符：
 
 ```text

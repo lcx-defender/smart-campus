@@ -18,6 +18,8 @@
 - 索引发布遵循 stage、块数校验、ACTIVE 指针切换；校验失败不切换旧 ACTIVE。索引字段包含租户、知识库、文档、版本、整数状态、角色、部门、正文、向量和页码/章节定位。
 - 检索请求只能由后端当前身份构造，Redis 查询强制包含 `tenant + knowledgeBase + ACTIVE + (schoolWide OR role OR department)`；用户问题与 Prompt 不参与授权条件生成。
 - 向量与 BM25 结果按 chunkId 使用 RRF 融合，并限制单文档占比；无结果或低于证据门槛时返回空证据，由 Agent 层输出 `INSUFFICIENT_EVIDENCE`，不允许模型编造答案。
+- 完整会话历史保存在 MySQL，所有读写条件强制包含当前 `tenant_id + user_id`；Redis 只缓存最近 N 条工作记忆并设置 TTL，缓存缺失或故障时从 MySQL 重建。
+- 用户删除会话时，消息、引用、反馈和会话在同一 MySQL 事务中物理删除，独立操作审计不删除且不复制消息正文；Redis 清理失败会写入 `ai_memory_cleanup_job` 由多实例 Worker 重试。
 
 ## 项目定位
 
