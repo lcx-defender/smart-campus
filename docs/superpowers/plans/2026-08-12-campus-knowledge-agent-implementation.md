@@ -266,12 +266,12 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - Test: `campus-web/src/utils/ai/status.spec.js`
 - Create: `sql/v0.1.0/migrations/V20260812_004__add_ai_menu_permissions.sql`
 
-- [ ] **Step 1: 编写失败测试**：整数 `status: 4` 正确显示；`"4"`、`"ACTIVE"`、`4.5`、`null` 均报协议错误；API 请求参数、表单模型和 SSE 状态均保持整数 number；管理员可管理 KB、范围和文档并看阶段/错误；无权限按钮隐藏。
-- [ ] **Step 2: 运行红灯**：在 `campus-web` 运行 `npm.cmd test -- --run src/views/ai/knowledge/index.spec.js src/utils/ai/status.spec.js`。
-- [ ] **Step 3: 状态映射**：前端以冻结数值 Map 映射设计文档全部状态，统一通过 `assertIntegerEnumCode(value, fieldName)` 使用 `Number.isInteger` 校验；请求和响应不执行字符串转数字的隐式兼容。
-- [ ] **Step 4: 管理页面**：知识库列表/表单、三级范围编辑、文档表、上传/更新/启停/删除、版本/阶段/块数/模型/错误详情；有界轮询并在页面隐藏时停止。
-- [ ] **Step 5: 菜单权限**：幂等增加 AI 助手、知识库管理、知识问答和 `ai:knowledge:*` 权限，不覆盖现有授权。
-- [ ] **Step 6: 运行绿灯**：运行 Step 2 与 `npm.cmd run build`；提交 `feat: 新增知识库浏览器管理能力`。
+- [x] **Step 1: 编写失败测试**：整数 `status: 4` 正确显示；`"4"`、`"ACTIVE"`、`4.5`、`null` 均报协议错误；API 请求参数、表单模型和 SSE 状态均保持整数 number；管理员可管理 KB、范围和文档并看阶段/错误；无权限按钮隐藏。
+- [x] **Step 2: 运行红灯**：在 `campus-web` 运行 `npm.cmd test -- --run src/views/ai/knowledge/index.spec.js src/utils/ai/status.spec.js`。
+- [x] **Step 3: 状态映射**：前端以冻结数值 Map 映射设计文档全部状态，统一通过 `assertIntegerEnumCode(value, fieldName)` 使用 `Number.isInteger` 校验；请求和响应不执行字符串转数字的隐式兼容。
+- [x] **Step 4: 管理页面**：知识库列表/表单、三级范围编辑、文档表、上传/更新/启停/删除、版本/阶段/块数/模型/错误详情；有界轮询并在页面隐藏时停止。
+- [x] **Step 5: 菜单权限**：幂等增加 AI 助手、知识库管理、知识问答和 `ai:knowledge:*` 权限，不覆盖现有授权。
+- [x] **Step 6: 运行绿灯**：运行 Step 2 与 `npm.cmd run build`；提交 `feat: 新增知识库浏览器管理能力`。
 
 ---
 
