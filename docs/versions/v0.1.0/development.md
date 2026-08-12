@@ -16,7 +16,9 @@ OLLAMA_EMBEDDING_MODEL=qwen3-embedding:4b
 
 状态枚举及所有后端枚举对接字段统一为 `Integer`；前端使用经 `Number.isInteger` 校验的整数 number，不兼容数字字符串或枚举名称。
 
-现有 `v0.1.0` 数据库应依次执行 `V20260813_003__create_ai_knowledge_agent_tables.sql` 与 `V20260813_004__add_ai_ingestion_job_generation.sql`。前者新增 14 张 AI 事实表，后者增加任务重试代次；均不修改 `sys_operate_log`，也不创建数据库外键。执行前应备份数据库。
+现有 `v0.1.0` 数据库应依次执行 `V20260813_003__create_ai_knowledge_agent_tables.sql`、`V20260813_004__add_ai_ingestion_job_generation.sql` 和 `V20260813_005__add_ai_ingestion_global_claim_index.sql`。它们分别创建 AI 事实表、增加任务重试代次和全局调度索引；均不修改 `sys_operate_log`，也不创建数据库外键。执行前应备份数据库。
+
+摄取调度默认每 2 秒轮询一次，可通过 `campus.ai.ingestion.poll-interval` 覆盖。只有存在 `IngestionPipelinePort` 实现时才装配 Worker；每个实例使用独立 owner，长阶段必须调用租约续期服务，续期失败立即停止发布。
 
 知识库管理开发验证至少运行：
 

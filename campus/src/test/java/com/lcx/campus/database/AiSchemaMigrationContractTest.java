@@ -17,6 +17,8 @@ class AiSchemaMigrationContractTest {
             "sql/v0.1.0/migrations/V20260813_003__create_ai_knowledge_agent_tables.sql";
     private static final String JOB_GENERATION_MIGRATION_RELATIVE_PATH =
             "sql/v0.1.0/migrations/V20260813_004__add_ai_ingestion_job_generation.sql";
+    private static final String GLOBAL_CLAIM_INDEX_MIGRATION_RELATIVE_PATH =
+            "sql/v0.1.0/migrations/V20260813_005__add_ai_ingestion_global_claim_index.sql";
 
     @Test
     void migrationCreatesAllKnowledgeConversationAndEvaluationFacts() throws IOException {
@@ -59,6 +61,16 @@ class AiSchemaMigrationContractTest {
 
         assertTrue(sql.contains("add column `job_generation` int unsigned not null default 1"));
         assertTrue(sql.contains("`content_hash`, `job_generation`)"));
+        assertFalse(sql.contains("foreign key"));
+    }
+
+    @Test
+    void globalClaimMigrationSupportsMultiInstanceScheduling() throws IOException {
+        String sql = Files.readString(findProjectRoot().resolve(GLOBAL_CLAIM_INDEX_MIGRATION_RELATIVE_PATH))
+                .toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+
+        assertTrue(sql.contains("idx_ai_ingestion_global_claim"));
+        assertTrue(sql.contains("(`status`, `next_run_at`, `lease_until`, `ingestion_job_id`)"));
         assertFalse(sql.contains("foreign key"));
     }
 

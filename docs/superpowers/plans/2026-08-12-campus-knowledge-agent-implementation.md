@@ -150,12 +150,12 @@ assertThat(type.getMethod("fromCode", Integer.class).getReturnType()).isEqualTo(
 - Create: `campus/src/main/java/com/lcx/campus/ai/domain/service/IngestionStateMachine.java`
 - Test: `campus/src/test/java/com/lcx/campus/ai/application/ingestion/{IngestionJobWorkerTest,IngestionJobLeaseIntegrationTest}.java`
 
-- [ ] **Step 1: 编写失败测试**：两个实例只能有一个领取任务；租约过期可接管；指数退避；超过上限 `DEAD_LETTER(4)`；重试创建新任务。
-- [ ] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=IngestionJobWorkerTest,IngestionJobLeaseIntegrationTest" test`。
-- [ ] **Step 3: 原子领取**：使用 `FOR UPDATE SKIP LOCKED` 或条件更新写入 `RUNNING(1)`、owner、lease；外部调用不得位于数据库长事务。
-- [ ] **Step 4: 阶段幂等**：按解析、切块、Embedding、校验、发布、清理推进；幂等键为 tenant/document/version/contentHash；长阶段续租，失租停止发布。
-- [ ] **Step 5: 错误分类**：超时/限流可重试；损坏/不支持不可重试；扫描 PDF 转 `OCR_REQUIRED(6)`。
-- [ ] **Step 6: 运行绿灯并提交**：运行 Step 2，提交 `feat: 实现可恢复的知识摄取任务`。
+- [x] **Step 1: 编写失败测试**：两个实例只能有一个领取任务；租约过期可接管；指数退避；超过上限 `DEAD_LETTER(4)`；重试创建新任务。
+- [x] **Step 2: 运行红灯**：`mvn -f campus/pom.xml "-Dtest=IngestionJobWorkerTest,IngestionJobLeaseIntegrationTest" test`。
+- [x] **Step 3: 原子领取**：使用 `FOR UPDATE SKIP LOCKED` 或条件更新写入 `RUNNING(1)`、owner、lease；外部调用不得位于数据库长事务。
+- [x] **Step 4: 阶段幂等**：按解析、切块、Embedding、校验、发布、清理推进；幂等键为 tenant/document/version/contentHash；长阶段续租，失租停止发布。
+- [x] **Step 5: 错误分类**：超时/限流可重试；损坏/不支持不可重试；扫描 PDF 转 `OCR_REQUIRED(6)`。
+- [x] **Step 6: 运行绿灯并提交**：运行 Step 2，提交 `feat: 实现可恢复的知识摄取任务`。
 
 ---
 
