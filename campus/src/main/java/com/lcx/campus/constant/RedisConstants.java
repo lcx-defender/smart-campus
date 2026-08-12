@@ -10,6 +10,9 @@ package com.lcx.campus.constant;
  */
 public class RedisConstants {
 
+    private RedisConstants() {
+    }
+
     /**
      * 登录token前缀
      */
