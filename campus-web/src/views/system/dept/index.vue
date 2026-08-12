@@ -3,6 +3,10 @@ import { ref, reactive, nextTick } from 'vue';
 import { getDeptTree, getDeptTreeSelect, addDept, deleteDept, updateDept, updateDeptStatus } from '@/api/system/dept';
 import { getCurrentInstance } from 'vue';
 import { formatDate } from '@/utils/format'
+import { DICT_TYPES } from '@/constants/dictTypes.js'
+import { useDict } from '@/utils/dict.js'
+import DictTag from '@/components/DictTag/index.vue'
+const { [DICT_TYPES.NORMAL_DISABLE]: normalDisableOptions } = useDict(DICT_TYPES.NORMAL_DISABLE)
 
 // 查询表单
 const searchForm = ref({
@@ -152,8 +156,7 @@ getDeptTreeData();
     <div class="search-bar">
       <el-input v-model="searchForm.deptName" placeholder="请输入部门名称" style="width: 200px" />
       <el-select v-model="searchForm.status" placeholder="部门状态" style="width: 120px; margin-left: 10px">
-        <el-option label="正常" value="1" />
-        <el-option label="停用" value="0" />
+        <el-option v-for="item in normalDisableOptions" :key="item.value" :label="item.label" :value="item.value" />
       </el-select>
       <el-button type="primary" @click="handleSearch" style="margin-left: 10px">搜索</el-button>
       <el-button @click="searchFormReset">重置</el-button>
@@ -172,9 +175,7 @@ getDeptTreeData();
       <el-table-column prop="deptName" label="部门名称" :show-overflow-tooltip="true" />
       <el-table-column prop="status" label="部门状态" width="100">
         <template #default="{ row }">
-          <el-tag :type="row.status === '1' ? 'success' : 'danger'">
-            {{ row.status === '1' ? '正常' : '停用' }}
-          </el-tag>
+          <DictTag :options="normalDisableOptions" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column prop="createTime" label="创建时间" width="180" align="center">

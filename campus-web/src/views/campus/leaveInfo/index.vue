@@ -3,17 +3,11 @@ import { ref } from 'vue';
 import { Search, Refresh } from '@element-plus/icons-vue';
 import { getLeaveInfoPage, approveLeaveInfo, rejectLeaveInfo } from "@/api/campus/leaveInfo";
 import { formatDate } from '@/utils/format';
+import { DICT_TYPES } from '@/constants/dictTypes.js';
+import { getDictLabel, useDict } from '@/utils/dict.js';
+import DictTag from '@/components/DictTag/index.vue';
 
-const leaveTypeMap = {
-    '1': '住宿请假',
-    '2': '课堂请假'
-};
-
-const approvalStatusMap = {
-    '0': '待审批',
-    '1': '已通过',
-    '2': '已驳回'
-};
+const { [DICT_TYPES.LEAVE_TYPE]: leaveTypeOptions, [DICT_TYPES.APPROVAL_STATUS]: approvalStatusOptions } = useDict(DICT_TYPES.LEAVE_TYPE, DICT_TYPES.APPROVAL_STATUS);
 
 const isOffCampusMap = {
     '0': '否',
@@ -113,10 +107,10 @@ getList();
             <!-- 搜索表单 -->
             <div class="search-form">
                 <el-select v-model="searchForm.leaveType" placeholder="请选择请假类型" clearable>
-                    <el-option v-for="(value, key) in leaveTypeMap" :key="key" :label="value" :value="key" />
+                    <el-option v-for="item in leaveTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
                 </el-select>
                 <el-select v-model="searchForm.approvalStatus" placeholder="请选择审批状态" clearable>
-                    <el-option v-for="(value, key) in approvalStatusMap" :key="key" :label="value" :value="key" />
+                    <el-option v-for="item in approvalStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
                 </el-select>
                 <el-input v-model="searchForm.applicant" placeholder="请输入申请人" clearable />
             </div>
@@ -131,7 +125,7 @@ getList();
             <el-table :data="tableData" style="width: 100%" v-loading="loading">
                 <el-table-column prop="leaveType" label="请假类型" align="center" :show-overflow-tooltip="true">
                     <template #default="scope">
-                        {{ leaveTypeMap[scope.row.leaveType] }}
+                        <DictTag :options="leaveTypeOptions" :value="scope.row.leaveType" />
                     </template>
                 </el-table-column>
                 <el-table-column prop="startTime" label="开始时间" align="center" :show-overflow-tooltip="true">
@@ -155,7 +149,7 @@ getList();
                 <el-table-column prop="applicant" label="申请人" align="center" :show-overflow-tooltip="true" />
                 <el-table-column prop="approvalStatus" label="审批状态" align="center">
                     <template #default="scope">
-                        {{ approvalStatusMap[scope.row.approvalStatus] }}
+                        <DictTag :options="approvalStatusOptions" :value="scope.row.approvalStatus" />
                     </template>
                 </el-table-column>
                 <el-table-column prop="approvalTime" label="审批时间" align="center" :show-overflow-tooltip="true">
@@ -166,7 +160,7 @@ getList();
                 <el-table-column fixed="right" label="操作" width="120" align="center">
                     <template #default="scope">
                         <el-button type="primary" link @click="handleApproval(scope.row)"
-                            :disabled="scope.row.approvalStatus !== '0'">
+                            :disabled="scope.row.approvalStatus !== 0">
                             审批
                         </el-button>
                     </template>
@@ -182,7 +176,7 @@ getList();
         </div>
         <el-dialog title="请假详情" v-model="detailDialogVisible" width="600px" append-to-body>
             <el-descriptions :column="2" border>
-                <el-descriptions-item label="请假类型">{{ leaveTypeMap[currentLeaveInfo?.leaveType] }}</el-descriptions-item>
+                <el-descriptions-item label="请假类型">{{ getDictLabel(leaveTypeOptions, currentLeaveInfo?.leaveType) }}</el-descriptions-item>
                 <el-descriptions-item label="申请人">{{ currentLeaveInfo?.applicant }}</el-descriptions-item>
                 <el-descriptions-item label="开始时间">{{ formatDate(currentLeaveInfo?.startTime) }}</el-descriptions-item>
                 <el-descriptions-item label="结束时间">{{ formatDate(currentLeaveInfo?.endTime) }}</el-descriptions-item>

@@ -5,6 +5,10 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import { getTeacherPage, addTeacherService, editTeacherService, getTeacherUserPage } from "@/api/campus/teacher";
 import { getDeptTreeSelect, getDeptList } from "@/api/system/dept";
 import { formatDate } from '@/utils/format';
+import { DICT_TYPES } from '@/constants/dictTypes.js';
+import { useDict } from '@/utils/dict.js';
+import DictTag from '@/components/DictTag/index.vue';
+const { [DICT_TYPES.USER_SEX]: userSexOptions, [DICT_TYPES.POSITION_STATUS]: positionStatusOptions } = useDict(DICT_TYPES.USER_SEX, DICT_TYPES.POSITION_STATUS);
 
 // 查询表单
 const searchForm = ref({
@@ -21,17 +25,6 @@ const total = ref(0);
 const loading = ref(true);
 
 // 字典数据
-const sexMap = {
-    "0": '男',
-    "1": '女',
-    "2": '保密',
-};
-
-const positionStatusMap = {
-    "0": "在职",
-    "1": "停职",
-    "2": "离职"
-};
 const deptOptions = ref([]);
 const deptMap = ref({});
 
@@ -277,7 +270,7 @@ getDeptListData();
                 <el-table-column prop="phone" label="手机号" align="center" :show-overflow-tooltip="true" />
                 <el-table-column prop="sex" label="性别" align="center">
                     <template #default="scope">
-                        {{ sexMap[scope.row.sex] }}
+                        <DictTag :options="userSexOptions" :value="scope.row.sex" />
                     </template>
                 </el-table-column>
                 <el-table-column prop="deptId" label="部门" :show-overflow-tooltip="true" align="center">
@@ -289,7 +282,7 @@ getDeptListData();
                 <el-table-column prop="office" label="办公室" align="center" />
                 <el-table-column prop="positionStatus" label="职位状态" align="center">
                     <template #default="scope">
-                        {{ positionStatusMap[scope.row.positionStatus] }}
+                        <DictTag :options="positionStatusOptions" :value="scope.row.positionStatus" />
                     </template>
                 </el-table-column>
                 <el-table-column prop="admitTime" label="入职时间" align="center" :show-overflow-tooltip="true">
@@ -325,8 +318,7 @@ getDeptListData();
                     <el-col :span="12">
                         <el-form-item label="性别" prop="sex">
                             <el-select v-model="addForm.sex" placeholder="请选择性别">
-                                <el-option v-for="(label, value) in sexMap" :key="value" :label="label"
-                                    :value="value" />
+                                <el-option v-for="item in userSexOptions" :key="item.value" :label="item.label" :value="item.value" />
                             </el-select>
                         </el-form-item>
                     </el-col>
@@ -400,8 +392,7 @@ getDeptListData();
 
                 <el-form-item label="职位状态" prop="positionStatus">
                     <el-select v-model="addForm.positionStatus" placeholder="请选择职位状态">
-                        <el-option v-for="(label, value) in positionStatusMap" :key="value" :label="label"
-                            :value="Number(value)" />
+                        <el-option v-for="item in positionStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
                     </el-select>
                 </el-form-item>
             </el-form>
@@ -426,8 +417,7 @@ getDeptListData();
                     <el-col :span="12">
                         <el-form-item label="性别" prop="sex">
                             <el-select v-model="editForm.sex" placeholder="请选择性别">
-                                <el-option v-for="(label, value) in sexMap" :key="value" :label="label"
-                                    :value="value" />
+                                <el-option v-for="item in userSexOptions" :key="item.value" :label="item.label" :value="item.value" />
                             </el-select>
                         </el-form-item>
                     </el-col>
@@ -500,8 +490,7 @@ getDeptListData();
                     <el-col :span="12">
                         <el-form-item label="职位状态" prop="positionStatus">
                             <el-select v-model="editForm.positionStatus" placeholder="请选择职位状态">
-                                <el-option v-for="(label, value) in positionStatusMap" :key="value" :label="label"
-                                    :value="Number(value)" />
+                                <el-option v-for="item in positionStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
                             </el-select>
                         </el-form-item>
                     </el-col>

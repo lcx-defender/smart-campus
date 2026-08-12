@@ -5,6 +5,10 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import { getStudentPage, addStudentService, editStudentService, batchAddStudent, batchExportStudent } from "@/api/campus/student";
 import { getDeptTreeSelect, getDeptList } from "@/api/system/dept";
 import { formatDate } from '@/utils/format';
+import { DICT_TYPES } from '@/constants/dictTypes.js';
+import { useDict } from '@/utils/dict.js';
+import DictTag from '@/components/DictTag/index.vue';
+const { [DICT_TYPES.USER_SEX]: userSexOptions, [DICT_TYPES.ACADEMIC_STATUS]: academicStatusOptions } = useDict(DICT_TYPES.USER_SEX, DICT_TYPES.ACADEMIC_STATUS);
 
 const searchForm = ref({
     studentName: null,
@@ -23,21 +27,6 @@ const ids = ref([]);
 const single = ref(true);
 const multiple = ref(false);
 
-const sexMap = {
-    "0": '男',
-    "1": '女',
-    "2": '保密',
-};
-const academicStatusMap = {
-    "0": "未注册",
-    "1": "在籍",
-    "2": "保留学籍",
-    "3": "休学",
-    "4": "退学",
-    "5": "毕业",
-    "6": "结业",
-    "7": "肄业"
-};
 const deptOptions = ref([]);
 const deptMap = ref({});
 
@@ -555,13 +544,13 @@ getSchoolOptions();
                 <el-table-column prop="phone" label="手机号" align="center" :show-overflow-tooltip="true" />
                 <el-table-column prop="sex" label="性别" align="center">
                     <template #default="scope">
-                        {{ sexMap[scope.row.sex] }}
+                        <DictTag :options="userSexOptions" :value="scope.row.sex" />
                     </template>
                 </el-table-column>
                 <el-table-column prop="currentGrade" label="年级" align="center" />
                 <el-table-column prop="academicStatus" label="学籍状态" align="center">
                     <template #default="scope">
-                        {{ academicStatusMap[scope.row.academicStatus] }}
+                        <DictTag :options="academicStatusOptions" :value="scope.row.academicStatus" />
                     </template>
                 </el-table-column>
                 <el-table-column prop="admitTime" label="入学时间" align="center" :show-overflow-tooltip="true">
@@ -596,8 +585,7 @@ getSchoolOptions();
                     <el-col :span="12">
                         <el-form-item label="性别" prop="sex">
                             <el-select v-model="addForm.sex" placeholder="请选择性别">
-                                <el-option v-for="(label, value) in sexMap" :key="value" :label="label"
-                                    :value="value" />
+                                <el-option v-for="item in userSexOptions" :key="item.value" :label="item.label" :value="item.value" />
                             </el-select>
                         </el-form-item>
                     </el-col>
@@ -690,8 +678,7 @@ getSchoolOptions();
                     <el-col :span="12">
                         <el-form-item label="学籍状态" prop="academicStatus">
                             <el-select v-model="addForm.academicStatus" placeholder="请选择学籍状态">
-                                <el-option v-for="(label, value) in academicStatusMap" :key="value" :label="label"
-                                    :value="Number(value)" />
+                                <el-option v-for="item in academicStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
                             </el-select>
                         </el-form-item>
                     </el-col>
@@ -759,8 +746,7 @@ getSchoolOptions();
                     <el-col :span="12">
                         <el-form-item label="性别" prop="sex">
                             <el-select v-model="editForm.sex" placeholder="请选择性别">
-                                <el-option v-for="(label, value) in sexMap" :key="value" :label="label"
-                                    :value="value" />
+                                <el-option v-for="item in userSexOptions" :key="item.value" :label="item.label" :value="item.value" />
                             </el-select>
                         </el-form-item>
                     </el-col>
@@ -858,8 +844,7 @@ getSchoolOptions();
                     <el-col :span="12">
                         <el-form-item label="学籍状态" prop="academicStatus">
                             <el-select v-model="editForm.academicStatus" placeholder="请选择学籍状态">
-                                <el-option v-for="(label, value) in academicStatusMap" :key="value" :label="label"
-                                    :value="Number(value)" />
+                                <el-option v-for="item in academicStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
                             </el-select>
                         </el-form-item>
                     </el-col>

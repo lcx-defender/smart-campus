@@ -5,6 +5,11 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import { getAllRoles } from "@/api/system/role";
 import { listUser, getUser, delUser, addUser, updateUser, banUser, recoverUser, getUserRoles, updateUserRoles,resetUserPasswordService } from "@/api/system/user";
 import { formatDate } from '@/utils/format'
+import { DICT_TYPES } from '@/constants/dictTypes.js'
+import { useDict } from '@/utils/dict.js'
+import DictTag from '@/components/DictTag/index.vue'
+
+const { [DICT_TYPES.USER_SEX]: userSexOptions, [DICT_TYPES.USER_STATUS]: userStatusOptions } = useDict(DICT_TYPES.USER_SEX, DICT_TYPES.USER_STATUS)
 
 const searchForm = ref({
   nickname: null,
@@ -14,16 +19,6 @@ const searchForm = ref({
   pageNo: 1,
   pageSize: 10
 });
-const userStatusTagMap = {
-  "0": { type: 'success', label: '正常' },
-  "1": { type: 'warning', label: '封禁' },
-  "2": { type: 'danger', label: '删除' },
-};
-const sexMap = {
-  "0": '男',
-  "1": '女',
-  "2": '保密',
-};
 const tableData = ref([]);
 const total = ref(0);
 const loading = ref(true);
@@ -106,8 +101,8 @@ const handleRowEdit = async (row: any) => {
   const res = await getUser(row.userId);
   form.value = {
     ...res.data,
-    sex: String(res.data.sex),
-    userStatus: String(res.data.userStatus),
+    sex: res.data.sex,
+    userStatus: res.data.userStatus,
   }
   open.value = true;
   title.value = '修改用户信息';
@@ -295,9 +290,7 @@ getList();
         <el-input v-model="searchForm.email" placeholder="请输入邮箱" clearable />
         <el-input v-model="searchForm.phone" placeholder="请输入手机号" clearable />
         <el-select v-model="searchForm.userStatus" placeholder="用户状态">
-          <el-option label="正常" :value="0" />
-          <el-option label="封禁" :value="1" />
-          <el-option label="删除" :value="2" />
+          <el-option v-for="item in userStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
       </div>
       <div class="button-group">
@@ -342,14 +335,12 @@ getList();
         <el-table-column prop="phone" label="手机号" align="center" />
         <el-table-column prop="sex" label="性别" width="80" align="center">
           <template #default="scope">
-            {{ sexMap[scope.row.sex] }}
+            <DictTag :options="userSexOptions" :value="scope.row.sex" />
           </template>
         </el-table-column>
         <el-table-column prop="userStatus" label="用户状态" align="center">
           <template #default="scope">
-            <el-tag :type="userStatusTagMap[scope.row.userStatus].type">
-              {{ userStatusTagMap[scope.row.userStatus].label }}
-            </el-tag>
+            <DictTag :options="userStatusOptions" :value="scope.row.userStatus" />
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="注册时间" width="180" align="center">
@@ -411,7 +402,7 @@ getList();
 
         <el-form-item label="性别" prop="sex">
           <el-select v-model="form.sex" placeholder="请选择性别">
-            <el-option v-for="(label, value) in sexMap" :key="value" :label="label" :value="value" />
+            <el-option v-for="item in userSexOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="密码" prop="password" v-if="!isEdit">

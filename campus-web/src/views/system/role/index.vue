@@ -5,6 +5,10 @@ import { Search, Plus, Delete, Refresh, Edit, Lock, User } from '@element-plus/i
 import { getRolePageList, deleteRole, addRole, updateRole, getMenusByRoleId, grantRoleMenus, unbindRoleUsers } from '@/api/system/role.js';
 import {getMenuTreeSelect} from '@/api/system/menu.js';
 import { formatDate } from '@/utils/format.js';
+import { DICT_TYPES } from '@/constants/dictTypes.js';
+import { useDict } from '@/utils/dict.js';
+import DictTag from '@/components/DictTag/index.vue';
+const { [DICT_TYPES.NORMAL_DISABLE]: normalDisableOptions } = useDict(DICT_TYPES.NORMAL_DISABLE);
 const loading = ref(false);
 const searchForm = ref({
   roleName: null,
@@ -148,8 +152,7 @@ getRolePage();
           <el-input v-model="searchForm.roleName" placeholder="请输入角色名称" clearable />
           <el-input v-model="searchForm.roleKey" placeholder="请输入权限字符" clearable />
           <el-select v-model="searchForm.roleStatus" placeholder="角色状态" clearable>
-            <el-option label="正常" :value="1" />
-            <el-option label="停用" :value="0" />
+            <el-option v-for="item in normalDisableOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </div>
         <div class="search-buttons">
@@ -185,9 +188,7 @@ getRolePage();
         <el-table-column prop="roleKey" label="权限字符" :show-overflow-tooltip="true" />
         <el-table-column prop="roleStatus" label="状态">
           <template #default="{ row }">
-            <el-tag :type="row.roleStatus === '1' ? 'success' : 'danger'">
-              {{ row.roleStatus === '1' ? '正常' : '停用' }}
-            </el-tag>
+            <DictTag :options="normalDisableOptions" :value="row.roleStatus" />
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="180" align="center">
