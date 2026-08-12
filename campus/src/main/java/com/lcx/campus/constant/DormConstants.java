@@ -8,21 +8,21 @@ public class DormConstants {
     public static final String DEL_FLAG_NORMAL = "0";
     public static final String DEL_FLAG_DELETED = "2";
 
-    public static final String STATUS_NORMAL = "0";
-    public static final String STATUS_MAINTENANCE = "1";
-    public static final String STATUS_DISABLED = "2";
+    public static final Integer STATUS_NORMAL = 0;
+    public static final Integer STATUS_MAINTENANCE = 1;
+    public static final Integer STATUS_DISABLED = 2;
 
-    public static final String BED_STATUS_FREE = "0";
-    public static final String BED_STATUS_OCCUPIED = "1";
-    public static final String BED_STATUS_LOCKED = "2";
-    public static final String BED_STATUS_MAINTENANCE = "3";
+    public static final Integer BED_STATUS_FREE = 0;
+    public static final Integer BED_STATUS_OCCUPIED = 1;
+    public static final Integer BED_STATUS_LOCKED = 2;
+    public static final Integer BED_STATUS_MAINTENANCE = 3;
 
     public static final Integer BUILDING_GENDER_UNSET = 0;
     public static final Integer BUILDING_GENDER_MALE = 1;
     public static final Integer BUILDING_GENDER_FEMALE = 2;
 
-    public static final String USER_SEX_MALE = "0";
-    public static final String USER_SEX_FEMALE = "1";
+    public static final Integer USER_SEX_MALE = 0;
+    public static final Integer USER_SEX_FEMALE = 1;
 
     public static final String SELF_SELECT_DISABLED = "0";
     public static final String SELF_SELECT_ENABLED = "1";

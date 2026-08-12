@@ -12,5 +12,5 @@ public class RoleQuery extends PageQuery {
 
     private String roleName;
     private String roleKey;
-    private String roleStatus;
+    private Integer roleStatus;
 }

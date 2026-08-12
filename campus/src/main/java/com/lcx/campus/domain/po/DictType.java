@@ -44,6 +44,11 @@ public class DictType implements Serializable {
     private String dictType;
 
     /**
+     * 字典类型状态，1 表示正常，0 表示停用。
+     */
+    private Integer status;
+
+    /**
      * 创建人。
      */
     private String createBy;

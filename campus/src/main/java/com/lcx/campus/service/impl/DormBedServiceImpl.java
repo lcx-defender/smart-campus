@@ -126,7 +126,7 @@ public class DormBedServiceImpl extends ServiceImpl<DormBedMapper, DormBed> impl
         validateBedForSave(bed, false);
         bed.setStudentId(null);
         bed.setDelFlag(DormConstants.DEL_FLAG_NORMAL);
-        if (!StringUtils.hasText(bed.getStatus())) {
+        if (bed.getStatus() == null) {
             bed.setStatus(DormConstants.BED_STATUS_FREE);
         }
         if (!StringUtils.hasText(bed.getSelfSelectEnabled())) {
@@ -174,7 +174,7 @@ public class DormBedServiceImpl extends ServiceImpl<DormBedMapper, DormBed> impl
     public boolean updateBed(DormBed bed) {
         DormBed old = getAccessibleBed(bed.getBedId());
         validateBedForSave(bed, true);
-        if (hasOccupancyByBedId(bed.getBedId()) && StringUtils.hasText(bed.getStatus())
+        if (hasOccupancyByBedId(bed.getBedId()) && bed.getStatus() != null
                 && !bed.getStatus().equals(old.getStatus())) {
             throw new DormStateException("已入住床位不允许修改床位状态");
         }
@@ -389,7 +389,7 @@ public class DormBedServiceImpl extends ServiceImpl<DormBedMapper, DormBed> impl
             throw new DormInvalidRequestException("楼栋性别未配置");
         }
         User user = userService.getById(studentId);
-        if (user == null || !StringUtils.hasText(user.getSex())) {
+        if (user == null || user.getSex() == null) {
             throw new DormInvalidRequestException("学生性别未配置");
         }
         if (DormConstants.BUILDING_GENDER_MALE.equals(building.getBuildingGender())
@@ -452,7 +452,7 @@ public class DormBedServiceImpl extends ServiceImpl<DormBedMapper, DormBed> impl
         }
     }
 
-    private boolean updateBedStatus(Long bedId, String targetStatus, String expectedStatus) {
+    private boolean updateBedStatus(Long bedId, Integer targetStatus, Integer expectedStatus) {
         return lambdaUpdate()
                 .eq(DormBed::getBedId, bedId)
                 .eq(DormBed::getStatus, expectedStatus)

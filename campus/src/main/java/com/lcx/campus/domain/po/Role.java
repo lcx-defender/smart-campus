@@ -46,7 +46,7 @@ public class Role implements Serializable {
     /**
      * 角色状态，取值来自数据字典。
      */
-    private String roleStatus;
+    private Integer roleStatus;
 
     /**
      * 创建人。

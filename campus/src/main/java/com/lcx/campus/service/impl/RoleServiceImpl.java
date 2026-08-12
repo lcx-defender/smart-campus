@@ -91,7 +91,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements IR
         Page<Role> resPage = lambdaQuery()
                 .like(StringUtils.hasText(role.getRoleName()), Role::getRoleName, role.getRoleName())
                 .like(StringUtils.hasText(role.getRoleKey()), Role::getRoleKey, role.getRoleKey())
-                .eq(StringUtils.hasText(role.getRoleStatus()), Role::getRoleStatus, role.getRoleStatus())
+                .eq(role.getRoleStatus() != null, Role::getRoleStatus, role.getRoleStatus())
                 .page(queryPage);
         return PageVo.of(resPage);
     }

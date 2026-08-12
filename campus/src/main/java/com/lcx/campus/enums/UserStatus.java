@@ -15,17 +15,17 @@ import lombok.experimental.Accessors;
  */
 public enum UserStatus {
     // 0正常 1封禁 2删除
-    OK("0", "正常"), DISABLE("1", "封禁"), DELETED("2", "删除");
+    OK(0, "正常"), DISABLE(1, "封禁"), DELETED(2, "删除");
 
-    private final String code;
+    private final Integer code;
     private final String info;
 
-    UserStatus(String code, String info) {
+    UserStatus(Integer code, String info) {
         this.code = code;
         this.info = info;
     }
 
-    public String getCode() {
+    public Integer getCode() {
         return code;
     }
 

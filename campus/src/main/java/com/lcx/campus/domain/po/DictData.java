@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -32,6 +34,14 @@ public class DictData implements Serializable {
     private Long dictCode;
 
     /**
+     * 字典排序。
+     */
+    @NotNull(message = "字典排序不能为空")
+    @Min(value = 0, message = "字典排序不能小于0")
+    @Max(value = 65535, message = "字典排序不能大于65535")
+    private Integer dictSort;
+
+    /**
      * 字典标签。
      */
     @NotNull(message = "字典标签不能为空")
@@ -41,7 +51,9 @@ public class DictData implements Serializable {
      * 字典键值。
      */
     @NotNull(message = "字典键值不能为空")
-    private String dictValue;
+    @Min(value = 0, message = "字典键值不能小于0")
+    @Max(value = 255, message = "字典键值不能大于255")
+    private Integer dictValue;
 
     /**
      * 字典类型。
@@ -60,14 +72,14 @@ public class DictData implements Serializable {
     private String listClass;
 
     /**
-     * 是否默认，Y 表示是，N 表示否。
+     * 是否默认，1 表示是，0 表示否。
      */
-    private String isDefault;
+    private Integer isDefault;
 
     /**
      * 字典状态，1 表示正常，0 表示停用。
      */
-    private String dictStatus;
+    private Integer dictStatus;
 
     /**
      * 创建人。

@@ -13,5 +13,5 @@ public class UserQuery extends PageQuery {
     private String nickname;
     private String email;
     private String phone;
-    private String userStatus;
+    private Integer userStatus;
 }

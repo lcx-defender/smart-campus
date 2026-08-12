@@ -259,7 +259,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
                 .like(StringUtils.hasText(query.getNickname()), User::getNickname, query.getNickname())
                 .eq(StringUtils.hasText(query.getEmail()), User::getEmail, query.getEmail())
                 .eq(StringUtils.hasText(query.getPhone()), User::getPhone, query.getPhone())
-                .eq(StringUtils.hasText(query.getUserStatus()), User::getUserStatus, query.getUserStatus())
+                .eq(query.getUserStatus() != null, User::getUserStatus, query.getUserStatus())
                 .page(queryPage);
         return PageVo.of(page);
     }

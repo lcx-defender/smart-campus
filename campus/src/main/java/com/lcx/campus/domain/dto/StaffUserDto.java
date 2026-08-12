@@ -17,7 +17,7 @@ public class StaffUserDto {
     private String nickname;
     private String email;
     private String phone;
-    private String sex;
+    private Integer sex;
     private String avatar;
     private String staffNo;
     private String staffName;

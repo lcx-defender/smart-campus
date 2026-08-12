@@ -56,7 +56,7 @@ public class DormRoomServiceImpl extends ServiceImpl<DormRoomMapper, DormRoom> i
     public boolean addRoom(DormRoom room) {
         validateRoom(room, false);
         room.setDelFlag(DormConstants.DEL_FLAG_NORMAL);
-        if (!StringUtils.hasText(room.getStatus())) {
+        if (room.getStatus() == null) {
             room.setStatus(DormConstants.STATUS_NORMAL);
         }
         room.setCreateBy(SecurityUtils.getUsername());

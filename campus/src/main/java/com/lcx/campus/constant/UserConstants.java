@@ -64,7 +64,7 @@ public class UserConstants {
     /**
      * 部门停用状态
      */
-    public static final String DEPT_DISABLE = "0";
+    public static final Integer DEPT_DISABLE = 0;
 
     /**
      * 字典正常状态

@@ -7,20 +7,20 @@ package com.lcx.campus.enums;
  * @since 2025-05-20
  */
 public enum ApprovalStatus {
-    PENDING("0", "待审批"),
-    APPROVED("1", "通过"),
-    REJECTED("2", "驳回"),
-    CANCEL("3", "撤销");
+    PENDING(0, "待审批"),
+    APPROVED(1, "已通过"),
+    REJECTED(2, "已驳回"),
+    CANCEL(3, "已撤销");
 
-    private final String code;
+    private final Integer code;
     private final String description;
 
-    ApprovalStatus(String code, String description) {
+    ApprovalStatus(Integer code, String description) {
         this.code = code;
         this.description = description;
     }
 
-    public String getCode() {
+    public Integer getCode() {
         return code;
     }
 
@@ -28,7 +28,7 @@ public enum ApprovalStatus {
         return description;
     }
 
-    public static ApprovalStatus getByCode(String code) {
+    public static ApprovalStatus getByCode(Integer code) {
         for (ApprovalStatus status : ApprovalStatus.values()) {
             if (status.code.equals(code)) {
                 return status;

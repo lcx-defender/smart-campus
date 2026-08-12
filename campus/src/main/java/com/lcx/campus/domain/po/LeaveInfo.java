@@ -35,7 +35,7 @@ public class LeaveInfo implements Serializable {
      * 请假类型，1 表示住宿请假，2 表示课堂请假。
      */
     @NotNull(message = "请假类型不能为空")
-    private String leaveType;
+    private Integer leaveType;
 
     /**
      * 请假开始时间。
@@ -80,7 +80,7 @@ public class LeaveInfo implements Serializable {
     /**
      * 审批状态，0 表示待审批，1 表示通过，2 表示驳回。
      */
-    private String approvalStatus;
+    private Integer approvalStatus;
 
     /**
      * 审批时间。

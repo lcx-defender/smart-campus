@@ -40,7 +40,7 @@ public class TeacherUser implements Serializable {
     /**
      * 用户性别（0男 1女 2未知）数据字典
      */
-    private String sex;
+    private Integer sex;
     /**
      * 头像地址
      */
@@ -53,7 +53,7 @@ public class TeacherUser implements Serializable {
     /**
      * 帐号状态（0正常 1封禁 2删除）数据字典
      */
-    private String userStatus;
+    private Integer userStatus;
     // 教师信息部分
     /**
      * 教师工号

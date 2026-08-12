@@ -86,7 +86,7 @@ public class DeptController {
     @PutMapping("/updateDeptStatus")
     @PreAuthorize("hasAnyAuthority('system:dept:edit')")
     @Log(title = "部门状态更新", businessType = BusinessType.UPDATE)
-    public Result updateDeptStatus(@RequestParam Long deptId, @RequestParam String status) {
+    public Result updateDeptStatus(@RequestParam Long deptId, @RequestParam Integer status) {
         deptService.updateDeptStatus(deptId, status);
         return Result.success("部门状态修改成功");
     }

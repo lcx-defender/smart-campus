@@ -13,7 +13,7 @@ public class DormRoomVo {
     private Integer floorNum;
     private String roomNo;
     private Integer roomType;
-    private String status;
+    private Integer status;
     private String remark;
     private LocalDateTime createTime;
 }

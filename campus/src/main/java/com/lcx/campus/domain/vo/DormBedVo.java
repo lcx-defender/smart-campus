@@ -62,7 +62,7 @@ public class DormBedVo {
     /**
      * 床位状态。
      */
-    private String status;
+    private Integer status;
 
     /**
      * 是否开放自选。

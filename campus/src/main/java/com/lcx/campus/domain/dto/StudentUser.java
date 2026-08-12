@@ -53,7 +53,7 @@ public class StudentUser implements Serializable {
      */
     @ExcelProperty("用户性别")
     @NotNull(message = "用户性别不能为空")
-    private String sex;
+    private Integer sex;
     /**
      * 头像地址
      */
@@ -69,7 +69,7 @@ public class StudentUser implements Serializable {
      * 账号状态（0 正常 1 封禁 2 删除）数据字典
      */
     @ExcelProperty("帐号状态")
-    private String userStatus;
+    private Integer userStatus;
     /**
      * 学号
      */

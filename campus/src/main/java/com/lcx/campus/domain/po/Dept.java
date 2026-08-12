@@ -77,7 +77,7 @@ public class Dept implements Serializable {
     /**
      * 部门状态。
      */
-    private String status;
+    private Integer status;
 
     /**
      * 逻辑删除标识。

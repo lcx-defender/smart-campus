@@ -38,12 +38,12 @@ public class PersonUserQuery extends PageQuery {
     /**
      * 性别。
      */
-    private String sex;
+    private Integer sex;
 
     /**
      * 用户状态。
      */
-    private String userStatus;
+    private Integer userStatus;
 
     /**
      * 部门ID。

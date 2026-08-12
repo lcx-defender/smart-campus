@@ -49,7 +49,7 @@ public class TreeSelect implements Serializable {
     public TreeSelect(Dept dept) {
         this.value = dept.getDeptId();
         this.label = dept.getDeptName();
-        this.disabled = StringUtils.equals(UserConstants.DEPT_DISABLE, dept.getStatus());
+        this.disabled = UserConstants.DEPT_DISABLE.equals(dept.getStatus());
         this.children = dept.getChildren().stream().map(TreeSelect::new).collect(Collectors.toList());
     }
 

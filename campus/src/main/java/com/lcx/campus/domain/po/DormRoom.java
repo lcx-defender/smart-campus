@@ -53,7 +53,7 @@ public class DormRoom implements Serializable {
     /**
      * 房间状态，0 表示正常，1 表示维修中，2 表示停用。
      */
-    private String status;
+    private Integer status;
 
     /**
      * 删除标志，0 表示存在，2 表示逻辑删除。

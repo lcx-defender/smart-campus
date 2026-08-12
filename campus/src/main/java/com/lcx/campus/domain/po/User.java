@@ -58,7 +58,7 @@ public class User implements Serializable {
     /**
      * 用户性别，取值来自数据字典。
      */
-    private String sex;
+    private Integer sex;
 
     /**
      * 头像地址。
@@ -74,7 +74,7 @@ public class User implements Serializable {
     /**
      * 账号状态，取值来自数据字典。
      */
-    private String userStatus;
+    private Integer userStatus;
 
     /**
      * 最后登录IP。

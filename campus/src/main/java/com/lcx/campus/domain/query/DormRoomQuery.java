@@ -37,5 +37,5 @@ public class DormRoomQuery extends PageQuery {
     /**
      * 房间状态。
      */
-    private String status;
+    private Integer status;
 }

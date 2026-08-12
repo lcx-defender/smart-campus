@@ -281,7 +281,7 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, Dept> implements ID
     }
 
     @Override
-    public boolean updateDeptStatus(Long deptId, String status) {
+    public boolean updateDeptStatus(Long deptId, Integer status) {
         Dept dept = getById(deptId);
         if (dept == null) {
             throw new DataNotFoundException("部门不存在");

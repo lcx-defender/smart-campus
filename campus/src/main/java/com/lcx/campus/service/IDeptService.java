@@ -82,7 +82,7 @@ public interface IDeptService extends IService<Dept> {
      */
     boolean hasChildByDeptId(Long deptId);
 
-    boolean updateDeptStatus(Long deptId, String status);
+    boolean updateDeptStatus(Long deptId, Integer status);
 
     /**
      * 校验学生的单位信息是否合规

@@ -25,5 +25,5 @@ public interface DictDataMapper extends BaseMapper<DictData> {
     List<DictData> selectListByDictType(String dictType);
 
     @Select("SELECT " + DICT_DATA_COLUMNS + " FROM sys_dict_data WHERE dict_type = #{type} AND dict_status = #{dictStatus}")
-    List<DictData> selectListByDictTypeWithStatus(String type, String dictStatus);
+    List<DictData> selectListByDictTypeWithStatus(String type, Integer dictStatus);
 }

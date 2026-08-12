@@ -89,7 +89,7 @@ public class DormBuildingServiceImpl extends ServiceImpl<DormBuildingMapper, Dor
         }
         assertUniqueBuilding(building);
         building.setDelFlag(DormConstants.DEL_FLAG_NORMAL);
-        if (!StringUtils.hasText(building.getStatus())) {
+        if (building.getStatus() == null) {
             building.setStatus(DormConstants.STATUS_NORMAL);
         }
         building.setCreateBy(SecurityUtils.getUsername());

@@ -68,7 +68,7 @@ public class DictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> i
         List<DictType> dictTypes = list();
         for (DictType dictType : dictTypes) {
             String type = dictType.getDictType();
-            String dictStatus = DictStatus.NORMAL.getCode();
+            Integer dictStatus = DictStatus.NORMAL.getCode();
             List<DictData> dictDataList = dictDataMapper.selectListByDictTypeWithStatus(type, dictStatus);
             stringRedisTemplate.opsForValue().set(SYS_DICT_KEY + type, JSON.toJSONString(dictDataList));
         }

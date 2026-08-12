@@ -9,20 +9,20 @@ import com.lcx.campus.exception.common.InvalidRequestException;
  * @since 2025-05-14
  */
 public enum DeptStatus {
-    DISABLED("0"),
-    ACTIVE("1");
+    DISABLED(0),
+    ACTIVE(1);
 
-    private final String code;
+    private final Integer code;
 
-    DeptStatus(String code) {
+    DeptStatus(Integer code) {
         this.code = code;
     }
 
-    public String getCode() {
+    public Integer getCode() {
         return code;
     }
 
-    public static DeptStatus fromCode(String code) {
+    public static DeptStatus fromCode(Integer code) {
         for (DeptStatus status : DeptStatus.values()) {
             if (status.code.equals(code)) {
                 return status;

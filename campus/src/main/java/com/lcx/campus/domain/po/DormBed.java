@@ -48,7 +48,7 @@ public class DormBed implements Serializable {
     /**
      * 床位状态，0 表示空闲，1 表示已入住，2 表示锁定或维修中。
      */
-    private String status;
+    private Integer status;
 
     /**
      * 是否开放学生自选，0 表示关闭，1 表示开放。
