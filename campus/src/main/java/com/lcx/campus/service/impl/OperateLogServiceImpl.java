@@ -42,6 +42,7 @@ public class OperateLogServiceImpl extends ServiceImpl<OperateLogMapper, Operate
                 .eq(query.getOperateStatus() != null, OperateLog::getOperateStatus, query.getOperateStatus())
                 .ge(query.getBeginTime() != null, OperateLog::getCreateTime, query.getBeginTime())
                 .le(query.getEndTime() != null, OperateLog::getCreateTime, query.getEndTime())
+                .orderByDesc(OperateLog::getCreateTime, OperateLog::getOperateId)
                 .page(queryPage);
         return PageVo.of(resPage);
     }

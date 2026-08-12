@@ -60,6 +60,7 @@ public class LoginInfoServiceImpl extends ServiceImpl<LoginInfoMapper, LoginInfo
                 .like(StringUtils.hasText(query.getBrowser()), LoginInfo::getBrowser, query.getBrowser())
                 .like(StringUtils.hasText(query.getOs()), LoginInfo::getOs, query.getOs())
                 .eq(StringUtils.hasText(query.getStatus()), LoginInfo::getLoginStatus, query.getStatus())
+                .orderByDesc(LoginInfo::getLoginTime, LoginInfo::getInfoId)
                 .page(queryPage);
         return PageVo.of(resPage);
     }

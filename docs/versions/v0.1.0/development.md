@@ -193,3 +193,8 @@ npm run build
 - 删除未接通权限数据源的 `campus-web/src/utils/permission.js`，并移除字典管理、公寓管理页面中的 `checkPermi` 条件渲染。
 - 前端操作按钮直接展示；需要授权的接口继续由后端 `@PreAuthorize` 强制校验。
 - 使用源码契约测试防止重新引入 `checkPermi`、`checkRole` 或 `utils/permission` 引用。
+
+## 2026-08-12 日志排序验证
+
+- `OperateLogServiceImpl` 与 `LoginInfoServiceImpl` 的分页查询必须保持最新日志优先，并使用主键倒序作为同时间记录的稳定排序条件。
+- 修改日志查询时运行 `LogListOrderingTest`，防止分页查询恢复为无序或旧日志优先。
