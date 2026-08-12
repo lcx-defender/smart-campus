@@ -176,3 +176,4 @@
 - 宿管开放或关闭自选功能使用 `dorm:bed:self-config`。
 - 宿管办理分配、批量分配、退宿和调宿使用 `dorm:bed:assign`。
 - `dorm:bed:self-config` 与 `dorm:bed:assign` 均作为按钮权限挂在“公寓管理”下；项目不提供 `dorm:bed:self-select` 菜单项。
+- 当前前端未接入完整按钮权限集合，不根据 `system:*` 或 `dorm:*` 标识隐藏操作按钮；所有受控操作必须由后端 `@PreAuthorize` 强制鉴权，前端正确展示后端返回的无权限提示。

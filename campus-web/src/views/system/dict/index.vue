@@ -3,7 +3,6 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Delete, Edit, Plus, Refresh, Search } from '@element-plus/icons-vue'
 import { deleteDictTypes, pageDictTypes, refreshDictCache } from '@/api/system/dict.js'
-import { checkPermi } from '@/utils/permission.js'
 import { useDictStore } from '@/store/dict.js'
 import DictTypeDialog from './DictTypeDialog.vue'
 import DictDataDrawer from './DictDataDrawer.vue'
@@ -71,9 +70,9 @@ onMounted(load)
         </el-form-item>
       </el-form>
       <div class="toolbar">
-        <el-button v-if="checkPermi(['system:dict:add'])" type="primary" :icon="Plus" @click="openDialog()">新增</el-button>
-        <el-button v-if="checkPermi(['system:dict:remove'])" type="danger" :icon="Delete" @click="remove()">删除</el-button>
-        <el-button v-if="checkPermi(['system:dict:remove'])" :icon="Refresh" @click="refreshCache">刷新缓存</el-button>
+        <el-button type="primary" :icon="Plus" @click="openDialog()">新增</el-button>
+        <el-button type="danger" :icon="Delete" @click="remove()">删除</el-button>
+        <el-button :icon="Refresh" @click="refreshCache">刷新缓存</el-button>
       </div>
       <el-table v-loading="loading" :data="rows" @selection-change="selected = $event">
         <el-table-column type="selection" width="50" />
@@ -84,8 +83,8 @@ onMounted(load)
         <el-table-column label="操作" width="250">
           <template #default="{ row }">
             <el-button link type="primary" @click="openData(row)">数据项</el-button>
-            <el-button v-if="checkPermi(['system:dict:edit'])" link type="primary" :icon="Edit" @click="openDialog(row)">编辑</el-button>
-            <el-button v-if="checkPermi(['system:dict:remove'])" link type="danger" :disabled="Number(row.dataCount) > 0" @click="remove(row)">删除</el-button>
+            <el-button link type="primary" :icon="Edit" @click="openDialog(row)">编辑</el-button>
+            <el-button link type="danger" :disabled="Number(row.dataCount) > 0" @click="remove(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>

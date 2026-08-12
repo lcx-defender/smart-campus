@@ -187,3 +187,9 @@ npm run build
 - 脚本执行前必须确认 `perms = 'dorm:building:list'` 且 `menu_type = 'C'` 的父菜单唯一；脚本不创建角色、不写入角色权限关系。
 - 学生自选床位接口不再配置菜单权限，但仍必须登录并通过后端学生身份、自选规则、入住关系和床位状态校验。
 - 宿管角色由管理员在角色管理中创建，并按岗位职责绑定上述按钮权限。
+
+## 2026-08-12 前端权限工具清理
+
+- 删除未接通权限数据源的 `campus-web/src/utils/permission.js`，并移除字典管理、公寓管理页面中的 `checkPermi` 条件渲染。
+- 前端操作按钮直接展示；需要授权的接口继续由后端 `@PreAuthorize` 强制校验。
+- 使用源码契约测试防止重新引入 `checkPermi`、`checkRole` 或 `utils/permission` 引用。
