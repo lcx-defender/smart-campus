@@ -45,3 +45,4 @@ campus-web/.env.production
 
 # OpenSpec requirement and design docs (local drafts)
 openspec/
+docs/superpowers/
